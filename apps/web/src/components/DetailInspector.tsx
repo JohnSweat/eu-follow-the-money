@@ -160,7 +160,7 @@ export function DetailInspector({
             )}
             {dossier.pic && (
               <a
-                href={`https://cordis.europa.eu/search?q=contenttype%3D%27project%27%20AND%20%2Fproject%2Frelations%2Fassociations%2Forganization%2Frcn%20OR%20${encodeURIComponent(dossier.pic)}`}
+                href={`https://cordis.europa.eu/search?q=contenttype%3D%27project%27%20AND%20frameworkProgramme%3D%27HORIZON%27%20AND%20%27${encodeURIComponent(dossier.pic)}%27`}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -407,15 +407,21 @@ export function DetailInspector({
               ) : (
                 <div className="list-stack">
                   {dossier.cordis_top_projects.slice(0, 12).map((p) => (
-                    <div key={p.project_id} className="list-item-card">
+                    <a
+                      key={p.project_id}
+                      href={`https://cordis.europa.eu/project/id/${encodeURIComponent(p.project_id)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="list-item-card list-item-clickable"
+                    >
                       <div className="list-item-top">
                         <span className="list-item-title">
-                          {p.acronym || p.project_id} ({p.role})
+                          {p.acronym || p.project_id} ({p.role}) <ExternalLink size={10} style={{ verticalAlign: "middle" }} />
                         </span>
                         <span className="list-item-amount">{formatEurCompact(p.ec_contribution_eur)}</span>
                       </div>
                       <div className="list-item-sub">{p.title}</div>
-                    </div>
+                    </a>
                   ))}
                 </div>
               )}

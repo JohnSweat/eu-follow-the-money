@@ -1203,6 +1203,8 @@ select {
   cursor: pointer;
   text-align: left;
   width: 100%;
+  text-decoration: none;
+  color: inherit;
 }
 
 .list-item-clickable:hover {
