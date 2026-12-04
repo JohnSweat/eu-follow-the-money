@@ -35,6 +35,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run pipeline:run
       - run: uv run pytest -v
+      - run: pnpm build
       - run: pnpm test
       - name: Commit updated graph artifacts
         run: |

@@ -34,9 +34,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # @eu-ftm/core exports ./dist/{index.js,index.d.ts}; build it first on clean checkouts
-      - run: pnpm --filter @eu-ftm/core build
+      # Build @eu-ftm/core & @eu-ftm/mcp-server before typecheck/test (stdio-smoke tests dist/index.js)
+      - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
       - run: pnpm build:pages
