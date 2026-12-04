@@ -77,6 +77,7 @@ export function TopToolbar({
         boost: { label: 3, acronym: 2.5, group: 2, vat: 2, pic: 2 },
         prefix: true,
         fuzzy: 0.18,
+        combineWith: "AND",
       },
     });
     ms.addAll(searchEntries);
@@ -89,7 +90,8 @@ export function TopToolbar({
     return miniSearch.search(trimmed).slice(0, 12) as unknown as Array<SearchEntry>;
   }, [miniSearch, query]);
 
-  const dropdownOpen = focused && results.length > 0;
+  const hasQuery = query.trim().length >= 2;
+  const dropdownOpen = focused && hasQuery;
 
   const handleSelectResult = (item: SearchEntry) => {
     cancelPendingBlur();
@@ -164,27 +166,33 @@ export function TopToolbar({
           </div>
           {dropdownOpen && (
             <div id="search-results-list" className="search-results-dropdown" role="listbox">
-              {results.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="option"
-                  className="search-result-item"
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    handleSelectResult(item);
-                  }}
-                >
-                  <div>
-                    <div className="search-result-name">{item.label}</div>
-                    <div className="search-result-meta">
-                      {SECTOR_META[item.sector]?.label}
-                      {item.group ? ` · Verbund: ${item.group}` : ""}
+              {results.length === 0 ? (
+                <div className="search-result-meta" style={{ padding: "10px 12px" }}>
+                  Keine passenden Organisationen gefunden.
+                </div>
+              ) : (
+                results.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="option"
+                    className="search-result-item"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      handleSelectResult(item);
+                    }}
+                  >
+                    <div>
+                      <div className="search-result-name">{item.label}</div>
+                      <div className="search-result-meta">
+                        {SECTOR_META[item.sector]?.label}
+                        {item.group ? ` · Verbund: ${item.group}` : ""}
+                      </div>
                     </div>
-                  </div>
-                  <span className="badge">{item.country || "EU"}</span>
-                </button>
-              ))}
+                    <span className="badge">{item.country || "EU"}</span>
+                  </button>
+                ))
+              )}
             </div>
           )}
         </div>

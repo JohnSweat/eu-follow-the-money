@@ -726,15 +726,17 @@ select {
 .pathfinder-bar {
   position: absolute;
   top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: var(--left-rail-offset);
+  right: var(--right-rail-offset);
+  margin-inline: auto;
   z-index: 26;
   background: rgba(253, 251, 247, 0.98);
   border: 1px solid var(--ink-primary);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   padding: 10px 14px;
-  width: min(620px, calc(100vw - 40px));
+  width: min(620px, calc(100% - var(--left-rail-offset) - var(--right-rail-offset)));
+  max-width: calc(100% - var(--left-rail-offset) - var(--right-rail-offset));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -758,12 +760,13 @@ select {
 
 .pathfinder-inputs {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
 }
 
 .pathfinder-slot {
+  min-width: 0;
   background: var(--bg-canvas);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -1247,8 +1250,11 @@ select {
 .ego-banner {
   position: absolute;
   top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: var(--left-rail-offset);
+  right: var(--right-rail-offset);
+  margin-inline: auto;
+  width: fit-content;
+  max-width: calc(100% - var(--left-rail-offset) - var(--right-rail-offset));
   z-index: 24;
   background: var(--ink-primary);
   color: var(--bg-paper);
