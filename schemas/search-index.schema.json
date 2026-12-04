@@ -1,0 +1,98 @@
+{
+  "$defs": {
+    "SearchEntryModel": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "acronym": {
+          "default": "",
+          "title": "Acronym",
+          "type": "string"
+        },
+        "country": {
+          "default": "",
+          "title": "Country",
+          "type": "string"
+        },
+        "sector": {
+          "enum": [
+            "corporate",
+            "association",
+            "ngo",
+            "research",
+            "consultancy",
+            "public_other"
+          ],
+          "title": "Sector",
+          "type": "string"
+        },
+        "vat": {
+          "default": "",
+          "title": "Vat",
+          "type": "string"
+        },
+        "pic": {
+          "default": "",
+          "title": "Pic",
+          "type": "string"
+        },
+        "ror_id": {
+          "default": "",
+          "title": "Ror Id",
+          "type": "string"
+        },
+        "group": {
+          "default": "",
+          "title": "Group",
+          "type": "string"
+        },
+        "lenses": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lenses",
+          "type": "array"
+        },
+        "projects": {
+          "default": "",
+          "title": "Projects",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "sector"
+      ],
+      "title": "SearchEntryModel",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "default": "3.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/SearchEntryModel"
+      },
+      "title": "Entries",
+      "type": "array"
+    }
+  },
+  "required": [
+    "entries"
+  ],
+  "title": "SearchIndexModel",
+  "type": "object"
+}

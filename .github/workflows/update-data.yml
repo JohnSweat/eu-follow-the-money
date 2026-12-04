@@ -1,0 +1,47 @@
+name: Update EU Follow-the-Money Graph Snapshots
+
+on:
+  schedule:
+    - cron: "0 4 5 * *" # Monthly on the 5th at 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  sync-graph:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/cache@v4
+        with:
+          path: pipeline/.cache/parquet
+          key: ftm-fts-parquet-${{ hashFiles('pipeline/src/ftm_pipeline/ingest/fts_xlsx.py') }}
+      - run: uv sync --extra dev
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run pipeline:run
+      - run: uv run pytest -v
+      - run: pnpm test
+      - name: Commit updated graph artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A apps/web/public/data schemas
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): monthly EU Follow-the-Money knowledge graph refresh"
+            git push
+          fi

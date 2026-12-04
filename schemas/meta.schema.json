@@ -1,0 +1,113 @@
+{
+  "$defs": {
+    "LensMetaModel": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "short_label": {
+          "title": "Short Label",
+          "type": "string"
+        },
+        "color": {
+          "title": "Color",
+          "type": "string"
+        },
+        "node_count": {
+          "title": "Node Count",
+          "type": "integer"
+        },
+        "overlap_count": {
+          "title": "Overlap Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "short_label",
+        "color",
+        "node_count",
+        "overlap_count"
+      ],
+      "title": "LensMetaModel",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "default": "3.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "fts_years": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Fts Years",
+      "type": "array"
+    },
+    "umbrella_interest_threshold": {
+      "title": "Umbrella Interest Threshold",
+      "type": "integer"
+    },
+    "node_count": {
+      "title": "Node Count",
+      "type": "integer"
+    },
+    "edge_count": {
+      "title": "Edge Count",
+      "type": "integer"
+    },
+    "direct_overlap_count": {
+      "title": "Direct Overlap Count",
+      "type": "integer"
+    },
+    "group_overlap_count": {
+      "title": "Group Overlap Count",
+      "type": "integer"
+    },
+    "shard_count": {
+      "title": "Shard Count",
+      "type": "integer"
+    },
+    "lenses": {
+      "items": {
+        "$ref": "#/$defs/LensMetaModel"
+      },
+      "title": "Lenses",
+      "type": "array"
+    },
+    "pipeline_stats": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Pipeline Stats",
+      "type": "object"
+    }
+  },
+  "required": [
+    "generated_at",
+    "fts_years",
+    "umbrella_interest_threshold",
+    "node_count",
+    "edge_count",
+    "direct_overlap_count",
+    "group_overlap_count",
+    "shard_count",
+    "lenses"
+  ],
+  "title": "MetaModel",
+  "type": "object"
+}

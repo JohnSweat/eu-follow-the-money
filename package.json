@@ -1,0 +1,27 @@
+{
+  "name": "eu-follow-the-money",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Follow the Money Explorer: Verknüpfung & Graph-Visualisierung von EU-Lobbyismus (Transparenzregister) und EU-Fördermitteln (FTS, CORDIS, ROR) ohne AI-Dependency.",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @eu-ftm/web dev",
+    "build": "pnpm --filter @eu-ftm/core build && pnpm --filter @eu-ftm/mcp-server build && pnpm --filter @eu-ftm/web build",
+    "build:pages": "pnpm --filter @eu-ftm/core build && VITE_BASE_PATH=/eu-follow-the-money/ pnpm --filter @eu-ftm/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "layout": "pnpm --filter @eu-ftm/core build && pnpm --filter @eu-ftm/core run layout",
+    "pipeline:run": "uv run ftm-pipeline run --output apps/web/public/data --schemas schemas && pnpm run layout",
+    "pipeline:test": "uv run pytest",
+    "mcp:start": "pnpm --filter @eu-ftm/mcp-server start"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

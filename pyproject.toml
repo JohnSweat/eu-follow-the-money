@@ -1,0 +1,36 @@
+[project]
+name = "ftm-pipeline"
+version = "0.1.0"
+description = "Zero-AI EU Open Data Entity Resolution & Knowledge Graph pipeline for eu-follow-the-money"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.1.3",
+    "polars>=1.19.0",
+    "fastexcel>=0.12.0",
+    "splink>=4.0.6",
+    "rapidfuzz>=3.11.0",
+    "igraph>=0.11.8",
+    "leidenalg>=0.10.2",
+    "pydantic>=2.10.4",
+    "pyyaml>=6.0.2",
+    "httpx>=0.28.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.4",
+]
+
+[project.scripts]
+ftm-pipeline = "ftm_pipeline.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["pipeline/src/ftm_pipeline"]
+
+[tool.pytest.ini_options]
+pythonpath = ["pipeline/src"]
+testpaths = ["pipeline/tests"]

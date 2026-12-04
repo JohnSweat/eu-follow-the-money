@@ -1,0 +1,266 @@
+# Golden Evaluation Set for 2-Level Entity Resolution (64 curated positive & negative cases)
+# Precision on tier "high"+"exact" MUST stay >= 0.95; Recall MUST stay >= 0.85.
+# expected: "match" (same LegalEntity -> exact/high) | "no_match" (must NOT merge as same LegalEntity; subsidiaries stay separate for AFFILIATED_GROUP)
+
+cases:
+  # --- True Positives: Same LegalEntity (exact / high) ---
+  - id: tp_01_fraunhofer
+    expected: match
+    tr: {name: "Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V.", hq_country: "DE", hq_city: "München", domain: "fraunhofer.de", acronym: "FHG"}
+    rec: {name: "FRAUNHOFER GESELLSCHAFT ZUR FORDERUNG DER ANGEWANDTEN FORSCHUNG EV", country: "DE", city: "MÜNCHEN", domain: "fraunhofer.de", short_name: "Fraunhofer"}
+  - id: tp_02_siemens_ag
+    expected: match
+    tr: {name: "Siemens AG", hq_country: "DE", hq_city: "Munich", domain: "siemens.com", acronym: ""}
+    rec: {name: "SIEMENS AKTIENGESELLSCHAFT", country: "DE", city: "MÜNCHEN", domain: "siemens.com", short_name: "SIEMENS"}
+  - id: tp_03_thales_fr
+    expected: match
+    tr: {name: "THALES", hq_country: "FR", hq_city: "Meudon", domain: "thalesgroup.com", acronym: ""}
+    rec: {name: "THALES", country: "FR", city: "MEUDON", domain: "thalesgroup.com", short_name: "THALES"}
+  - id: tp_04_cnrs
+    expected: match
+    tr: {name: "Centre National de la Recherche Scientifique", hq_country: "FR", hq_city: "Paris", domain: "cnrs.fr", acronym: "CNRS"}
+    rec: {name: "CENTRE NATIONAL DE LA RECHERCHE SCIENTIFIQUE CNRS", country: "FR", city: "PARIS", domain: "cnrs.fr", short_name: "CNRS"}
+  - id: tp_05_max_planck
+    expected: match
+    tr: {name: "Max-Planck-Gesellschaft zur Förderung der Wissenschaften e.V.", hq_country: "DE", hq_city: "Munich", domain: "mpg.de", acronym: "MPG"}
+    rec: {name: "MAX-PLANCK-GESELLSCHAFT ZUR FORDERUNG DER WISSENSCHAFTEN EV", country: "DE", city: "MÜNCHEN", domain: "mpg.de", short_name: "MPG"}
+  - id: tp_06_tno
+    expected: match
+    tr: {name: "Nederlandse Organisatie voor Toegepast Natuurwetenschappelijk Onderzoek", hq_country: "NL", hq_city: "Den Haag", domain: "tno.nl", acronym: "TNO"}
+    rec: {name: "NEDERLANDSE ORGANISATIE VOOR TOEGEPAST NATUURWETENSCHAPPELIJK ONDERZOEK TNO", country: "NL", city: "DEN HAAG", domain: "tno.nl", short_name: "TNO"}
+  - id: tp_07_imec
+    expected: match
+    tr: {name: "Interuniversitair Micro-Electronica Centrum vzw", hq_country: "BE", hq_city: "Leuven", domain: "imec-int.com", acronym: "imec"}
+    rec: {name: "INTERUNIVERSITAIR MICRO-ELECTRONICA CENTRUM", country: "BE", city: "LEUVEN", domain: "imec-int.com", short_name: "IMEC"}
+  - id: tp_08_cea
+    expected: match
+    tr: {name: "Commissariat à l'énergie atomique et aux énergies alternatives", hq_country: "FR", hq_city: "Paris", domain: "cea.fr", acronym: "CEA"}
+    rec: {name: "COMMISSARIAT A L ENERGIE ATOMIQUE ET AUX ENERGIES ALTERNATIVES", country: "FR", city: "PARIS", domain: "cea.fr", short_name: "CEA"}
+  - id: tp_09_dlr
+    expected: match
+    tr: {name: "Deutsches Zentrum für Luft- und Raumfahrt e.V.", hq_country: "DE", hq_city: "Köln", domain: "dlr.de", acronym: "DLR"}
+    rec: {name: "DEUTSCHES ZENTRUM FUR LUFT - UND RAUMFAHRT EV", country: "DE", city: "KÖLN", domain: "dlr.de", short_name: "DLR"}
+  - id: tp_10_vtt
+    expected: match
+    tr: {name: "Teknologian tutkimuskeskus VTT Oy", hq_country: "FI", hq_city: "Espoo", domain: "vttresearch.com", acronym: "VTT"}
+    rec: {name: "TEKNOLOGIAN TUTKIMUSKESKUS VTT OY", country: "FI", city: "ESPOO", domain: "vttresearch.com", short_name: "VTT"}
+  - id: tp_11_tecnalia
+    expected: match
+    tr: {name: "Fundación Tecnalia Research & Innovation", hq_country: "ES", hq_city: "Derio", domain: "tecnalia.com", acronym: "TECNALIA"}
+    rec: {name: "FUNDACION TECNALIA RESEARCH & INNOVATION", country: "ES", city: "DERIO", domain: "tecnalia.com", short_name: "TECNALIA"}
+  - id: tp_12_cnr_it
+    expected: match
+    tr: {name: "Consiglio Nazionale delle Ricerche", hq_country: "IT", hq_city: "Roma", domain: "cnr.it", acronym: "CNR"}
+    rec: {name: "CONSIGLIO NAZIONALE DELLE RICERCHE", country: "IT", city: "ROMA", domain: "cnr.it", short_name: "CNR"}
+  - id: tp_13_helmholtz_fzj
+    expected: match
+    tr: {name: "Forschungszentrum Jülich GmbH", hq_country: "DE", hq_city: "Jülich", domain: "fz-juelich.de", acronym: "FZJ"}
+    rec: {name: "FORSCHUNGSZENTRUM JULICH GMBH", country: "DE", city: "JÜLICH", domain: "", short_name: "FZJ"}
+  - id: tp_14_infineon
+    expected: match
+    tr: {name: "Infineon Technologies AG", hq_country: "DE", hq_city: "Neubiberg", domain: "infineon.com", acronym: ""}
+    rec: {name: "INFINEON TECHNOLOGIES AG", country: "DE", city: "NEUBIBERG", domain: "", short_name: "IFX"}
+  - id: tp_15_leonardo
+    expected: match
+    tr: {name: "Leonardo S.p.A.", hq_country: "IT", hq_city: "Roma", domain: "leonardo.com", acronym: ""}
+    rec: {name: "LEONARDO - SOCIETA PER AZIONI", country: "IT", city: "ROMA", domain: "leonardo.com", short_name: "LEONARDO"}
+  - id: tp_16_sap
+    expected: match
+    tr: {name: "SAP SE", hq_country: "DE", hq_city: "Walldorf", domain: "sap.com", acronym: "SAP"}
+    rec: {name: "SAP SE", country: "DE", city: "WALLDORF", domain: "", short_name: "SAP"}
+  - id: tp_17_ericsson
+    expected: match
+    tr: {name: "Telefonaktiebolaget LM Ericsson", hq_country: "SE", hq_city: "Stockholm", domain: "ericsson.com", acronym: "Ericsson"}
+    rec: {name: "TELEFONAKTIEBOLAGET LM ERICSSON", country: "SE", city: "STOCKHOLM", domain: "", short_name: "EAB"}
+  - id: tp_18_nokia
+    expected: match
+    tr: {name: "Nokia Oyj", hq_country: "FI", hq_city: "Espoo", domain: "nokia.com", acronym: "Nokia"}
+    rec: {name: "NOKIA OYJ", country: "FI", city: "ESPOO", domain: "", short_name: "NOKIA"}
+  - id: tp_19_orange
+    expected: match
+    tr: {name: "Orange SA", hq_country: "FR", hq_city: "Issy-les-Moulineaux", domain: "orange.com", acronym: ""}
+    rec: {name: "ORANGE SA", country: "FR", city: "ISSY-LES-MOULINEAUX", domain: "", short_name: "ORANGE"}
+  - id: tp_20_telefonica
+    expected: match
+    tr: {name: "Telefónica S.A.", hq_country: "ES", hq_city: "Madrid", domain: "telefonica.com", acronym: ""}
+    rec: {name: "TELEFONICA SA", country: "ES", city: "MADRID", domain: "", short_name: "TID"}
+  - id: tp_21_enel
+    expected: match
+    tr: {name: "Enel S.p.A.", hq_country: "IT", hq_city: "Roma", domain: "enel.com", acronym: ""}
+    rec: {name: "ENEL SPA", country: "IT", city: "ROMA", domain: "", short_name: "ENEL"}
+  - id: tp_22_iberdrola
+    expected: match
+    tr: {name: "Iberdrola S.A.", hq_country: "ES", hq_city: "Bilbao", domain: "iberdrola.com", acronym: ""}
+    rec: {name: "IBERDROLA SA", country: "ES", city: "BILBAO", domain: "", short_name: "IBE"}
+  - id: tp_23_edf
+    expected: match
+    tr: {name: "Electricité de France", hq_country: "FR", hq_city: "Paris", domain: "edf.fr", acronym: "EDF"}
+    rec: {name: "ELECTRICITE DE FRANCE", country: "FR", city: "PARIS", domain: "", short_name: "EDF"}
+  - id: tp_24_bayer
+    expected: match
+    tr: {name: "Bayer AG", hq_country: "DE", hq_city: "Leverkusen", domain: "bayer.com", acronym: ""}
+    rec: {name: "BAYER AKTIENGESELLSCHAFT", country: "DE", city: "LEVERKUSEN", domain: "", short_name: "BAYER"}
+  - id: tp_25_basf
+    expected: match
+    tr: {name: "BASF SE", hq_country: "DE", hq_city: "Ludwigshafen", domain: "basf.com", acronym: "BASF"}
+    rec: {name: "BASF SE", country: "DE", city: "LUDWIGSHAFEN", domain: "", short_name: "BASF"}
+  - id: tp_26_renault
+    expected: match
+    tr: {name: "Renault SAS", hq_country: "FR", hq_city: "Boulogne-Billancourt", domain: "renaultgroup.com", acronym: ""}
+    rec: {name: "RENAULT SAS", country: "FR", city: "BOULOGNE-BILLANCOURT", domain: "", short_name: "RENAULT"}
+  - id: tp_27_volkswagen
+    expected: match
+    tr: {name: "Volkswagen AG", hq_country: "DE", hq_city: "Wolfsburg", domain: "volkswagenag.com", acronym: "VW"}
+    rec: {name: "VOLKSWAGEN AKTIENGESELLSCHAFT", country: "DE", city: "WOLFSBURG", domain: "", short_name: "VW"}
+  - id: tp_28_sintef
+    expected: match
+    tr: {name: "Stiftelsen SINTEF", hq_country: "NO", hq_city: "Trondheim", domain: "sintef.no", acronym: "SINTEF"}
+    rec: {name: "STIFTELSEN SINTEF", country: "NO", city: "TRONDHEIM", domain: "sintef.no", short_name: "SINTEF"}
+  - id: tp_29_ait
+    expected: match
+    tr: {name: "AIT Austrian Institute of Technology GmbH", hq_country: "AT", hq_city: "Wien", domain: "ait.ac.at", acronym: "AIT"}
+    rec: {name: "AIT AUSTRIAN INSTITUTE OF TECHNOLOGY GMBH", country: "AT", city: "WIEN", domain: "ait.ac.at", short_name: "AIT"}
+  - id: tp_30_eth
+    expected: match
+    tr: {name: "Eidgenössische Technische Hochschule Zürich", hq_country: "CH", hq_city: "Zürich", domain: "ethz.ch", acronym: "ETH"}
+    rec: {name: "EIDGENOESSISCHE TECHNISCHE HOCHSCHULE ZUERICH", country: "CH", city: "ZURICH", domain: "ethz.ch", short_name: "ETH"}
+  - id: tp_31_ku_leuven
+    expected: match
+    tr: {name: "Katholieke Universiteit Leuven", hq_country: "BE", hq_city: "Leuven", domain: "kuleuven.be", acronym: "KU Leuven"}
+    rec: {name: "KATHOLIEKE UNIVERSITEIT LEUVEN", country: "BE", city: "LEUVEN", domain: "", short_name: "KUL"}
+  - id: tp_32_wwf_eu
+    expected: match
+    tr: {name: "WWF European Policy Programme", hq_country: "BE", hq_city: "Brussels", domain: "wwf.eu", acronym: "WWF EPO"}
+    rec: {name: "WWF EUROPEAN POLICY PROGRAMME", country: "BE", city: "BRUXELLES", domain: "", short_name: "WWF"}
+  - id: tp_33_ror_bridge
+    expected: match
+    tr: {name: "Politecnico di Milano", hq_country: "IT", hq_city: "Milano", domain: "polimi.it", acronym: "POLIMI"}
+    rec: {name: "POLITECNICO DI MILANO", country: "IT", city: "MILANO", domain: "", short_name: "POLIMI"}
+    tr_ror: "https://ror.org/01nffqt88"
+    rec_ror: "https://ror.org/01nffqt88"
+  - id: tp_34_vito
+    expected: match
+    tr: {name: "Vlaamse Instelling voor Technologisch Onderzoek N.V.", hq_country: "BE", hq_city: "Mol", domain: "vito.be", acronym: "VITO"}
+    rec: {name: "VLAAMSE INSTELLING VOOR TECHNOLOGISCH ONDERZOEK NV", country: "BE", city: "MOL", domain: "vito.be", short_name: "VITO"}
+
+  # --- True Negatives: MUST NOT merge as same LegalEntity (traps & corporate splits!) ---
+  - id: tn_01_siemens_vs_energy
+    expected: no_match
+    tr: {name: "Siemens AG", hq_country: "DE", hq_city: "Munich", domain: "siemens.com", acronym: ""}
+    rec: {name: "SIEMENS ENERGY GLOBAL GMBH & CO KG", country: "DE", city: "MÜNCHEN", domain: "siemens-energy.com", short_name: "SE"}
+  - id: tn_02_siemens_vs_healthineers
+    expected: no_match
+    tr: {name: "Siemens AG", hq_country: "DE", hq_city: "Munich", domain: "siemens.com", acronym: ""}
+    rec: {name: "SIEMENS HEALTHINEERS AG", country: "DE", city: "ERLANGEN", domain: "siemens-healthineers.com", short_name: "SHS"}
+  - id: tn_03_brussels_stopword_trap_1
+    expected: no_match
+    tr: {name: "European Digital Energy Association", hq_country: "BE", hq_city: "Brussels", domain: "edea.eu", acronym: "EDEA"}
+    rec: {name: "EUROPEAN DIGITAL HEALTH ASSOCIATION", country: "BE", city: "BRUSSELS", domain: "edha.eu", short_name: "EDHA"}
+  - id: tn_04_brussels_stopword_trap_2
+    expected: no_match
+    tr: {name: "European Alliance for Clean Energy", hq_country: "BE", hq_city: "Brussels", domain: "eace.eu", acronym: "EACE"}
+    rec: {name: "EUROPEAN ALLIANCE FOR CLEAN HYDROGEN", country: "BE", city: "BRUSSELS", domain: "each.eu", short_name: "EACH"}
+  - id: tn_05_brussels_stopword_trap_3
+    expected: no_match
+    tr: {name: "European Association of Research Institutes", hq_country: "BE", hq_city: "Brussels", domain: "eari.eu", acronym: "EARI"}
+    rec: {name: "EUROPEAN FEDERATION OF RESEARCH ORGANIZATIONS", country: "BE", hq_city: "Brussels", country: "BE", city: "BRUSSELS", domain: "efro.eu", short_name: "EFRO"}
+  - id: tn_06_airbus_nl_vs_de_subsidiary
+    expected: no_match
+    tr: {name: "Airbus", hq_country: "NL", hq_city: "Leiden", domain: "airbus.com", acronym: ""}
+    rec: {name: "AIRBUS OPERATIONS GMBH", country: "DE", city: "HAMBURG", domain: "airbus.com", short_name: "AIRBUS DE"}
+  - id: tn_07_airbus_nl_vs_fr_subsidiary
+    expected: no_match
+    tr: {name: "Airbus", hq_country: "NL", hq_city: "Leiden", domain: "airbus.com", acronym: ""}
+    rec: {name: "AIRBUS SAS", country: "FR", city: "BLAGNAC", domain: "airbus.com", short_name: "AIRBUS FR"}
+  - id: tn_08_shell_uk_vs_nl_subsidiary
+    expected: no_match
+    tr: {name: "Shell Companies", hq_country: "GB", hq_city: "London", domain: "shell.com", acronym: ""}
+    rec: {name: "SHELL GLOBAL SOLUTIONS INTERNATIONAL BV", country: "NL", city: "DEN HAAG", domain: "shell.com", short_name: "SHELL NL"}
+  - id: tn_09_samsung_uk_vs_pl_subsidiary
+    expected: no_match
+    tr: {name: "Samsung Electronics Europe", hq_country: "GB", hq_city: "Chertsey", domain: "samsung.com", acronym: ""}
+    rec: {name: "SAMSUNG ELECTRONICS POLSKA SP Z OO", country: "PL", city: "WARSAW", domain: "samsung.com", short_name: "SRPOL"}
+  - id: tn_10_siemens_de_vs_be_subsidiary
+    expected: no_match
+    tr: {name: "Siemens AG", hq_country: "DE", hq_city: "Munich", domain: "siemens.com", acronym: ""}
+    rec: {name: "SIEMENS INDUSTRY SOFTWARE NV", country: "BE", city: "LEUVEN", domain: "siemens.com", short_name: "SISW"}
+  - id: tn_11_thales_fr_vs_no_subsidiary
+    expected: no_match
+    tr: {name: "THALES", hq_country: "FR", hq_city: "Meudon", domain: "thalesgroup.com", acronym: ""}
+    rec: {name: "THALES NORWAY AS", country: "NO", city: "OSLO", domain: "thalesgroup.com", short_name: "THALES NO"}
+  - id: tn_12_google_us_vs_ie_subsidiary
+    expected: no_match
+    tr: {name: "Google", hq_country: "US", hq_city: "Mountain View", domain: "google.com", acronym: ""}
+    rec: {name: "GOOGLE IRELAND LIMITED", country: "IE", city: "DUBLIN", domain: "google.com", short_name: "GOOGLE IE"}
+  - id: tn_13_meta_vs_meta_bionics
+    expected: no_match
+    tr: {name: "Meta", hq_country: "IE", hq_city: "Dublin", domain: "meta.com", acronym: ""}
+    rec: {name: "META BIONICS GMBH", country: "DE", city: "BERLIN", domain: "metabionics.de", short_name: "MB"}
+  - id: tn_14_total_vs_total_logistics
+    expected: no_match
+    tr: {name: "TotalEnergies SE", hq_country: "FR", hq_city: "Courbevoie", domain: "totalenergies.com", acronym: ""}
+    rec: {name: "TOTAL LOGISTICS SP Z OO", country: "PL", city: "GDANSK", domain: "totallogistics.pl", short_name: "TL"}
+  - id: tn_15_bosch_parent_vs_car_multimedia
+    expected: no_match
+    tr: {name: "Robert Bosch GmbH", hq_country: "DE", hq_city: "Stuttgart", domain: "bosch.com", acronym: "Bosch"}
+    rec: {name: "ROBERT BOSCH CAR MULTIMEDIA GMBH", country: "DE", city: "HILDESHEIM", domain: "bosch.com", short_name: "RB CM"}
+  - id: tn_16_univ_munich_lmu_vs_tum
+    expected: no_match
+    tr: {name: "Ludwig-Maximilians-Universität München", hq_country: "DE", hq_city: "München", domain: "lmu.de", acronym: "LMU"}
+    rec: {name: "TECHNISCHE UNIVERSITAET MUENCHEN", country: "DE", city: "MÜNCHEN", domain: "tum.de", short_name: "TUM"}
+  - id: tn_17_univ_paris_saclay_vs_sorbonne
+    expected: no_match
+    tr: {name: "Université Paris-Saclay", hq_country: "FR", hq_city: "Gif-sur-Yvette", domain: "universite-paris-saclay.fr", acronym: "UPS"}
+    rec: {name: "SORBONNE UNIVERSITE", country: "FR", city: "PARIS", domain: "sorbonne-universite.fr", short_name: "SU"}
+  - id: tn_18_eu_wind_vs_eu_solar
+    expected: no_match
+    tr: {name: "European Wind Industry Association", hq_country: "BE", hq_city: "Brussels", domain: "windeurope.org", acronym: "WindEurope"}
+    rec: {name: "EUROPEAN SOLAR INDUSTRY ASSOCIATION", country: "BE", city: "BRUSSELS", domain: "solarpowereurope.org", short_name: "SPE"}
+  - id: tn_19_eu_pharma_vs_eu_biotech
+    expected: no_match
+    tr: {name: "European Federation of Pharmaceutical Industries", hq_country: "BE", hq_city: "Brussels", domain: "efpia.eu", acronym: "EFPIA"}
+    rec: {name: "EUROPEAN ASSOCIATION FOR BIOINDUSTRIES", country: "BE", city: "BRUSSELS", domain: "europabio.org", short_name: "EuropaBio"}
+  - id: tn_20_climate_action_vs_climate_alliance
+    expected: no_match
+    tr: {name: "Climate Action Network Europe", hq_country: "BE", hq_city: "Brussels", domain: "caneurope.org", acronym: "CAN"}
+    rec: {name: "CLIMATE ALLIANCE EUROPEAN SECRETARIAT", country: "DE", city: "FRANKFURT", domain: "climatealliance.org", short_name: "CA"}
+  - id: tn_21_novartis_ch_vs_de_subsidiary
+    expected: no_match
+    tr: {name: "Novartis International AG", hq_country: "CH", hq_city: "Basel", domain: "novartis.com", acronym: ""}
+    rec: {name: "NOVARTIS PHARMA GMBH", country: "DE", city: "NÜRNBERG", domain: "novartis.com", short_name: "NPG"}
+  - id: tn_22_huawei_cn_vs_de_research
+    expected: no_match
+    tr: {name: "Huawei Technologies", hq_country: "CN", hq_city: "Shenzhen", domain: "huawei.com", acronym: ""}
+    rec: {name: "HUAWEI TECHNOLOGIES DUESSELDORF GMBH", country: "DE", city: "MÜNCHEN", domain: "huawei.com", short_name: "HTD"}
+  - id: tn_23_microsoft_us_vs_ie
+    expected: no_match
+    tr: {name: "Microsoft Corporation", hq_country: "US", hq_city: "Redmond", domain: "microsoft.com", acronym: ""}
+    rec: {name: "MICROSOFT IRELAND RESEARCH", country: "IE", city: "DUBLIN", domain: "microsoft.com", short_name: "MIR"}
+  - id: tn_24_bdi_vs_bda
+    expected: no_match
+    tr: {name: "Bundesverband der Deutschen Industrie e.V.", hq_country: "DE", hq_city: "Berlin", domain: "bdi.eu", acronym: "BDI"}
+    rec: {name: "BUNDESVEREINIGUNG DER DEUTSCHEN ARBEITGEBERVERBAENDE", country: "DE", city: "BERLIN", domain: "arbeitgeber.de", short_name: "BDA"}
+  - id: tn_25_greenpeace_eu_vs_greenpeace_de
+    expected: no_match
+    tr: {name: "Greenpeace European Unit", hq_country: "BE", hq_city: "Brussels", domain: "greenpeace.org", acronym: "GPEU"}
+    rec: {name: "GREENPEACE EV", country: "DE", city: "HAMBURG", domain: "greenpeace.de", short_name: "GPDE"}
+  - id: tn_26_fraunhofer_vs_helmholtz
+    expected: no_match
+    tr: {name: "Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V.", hq_country: "DE", hq_city: "München", domain: "fraunhofer.de", acronym: "FHG"}
+    rec: {name: "HELMHOLTZ-GEMEINSCHAFT DEUTSCHER FORSCHUNGSZENTREN EV", country: "DE", city: "BERLIN", domain: "helmholtz.de", short_name: "HGF"}
+  - id: tn_27_eib_vs_ecb
+    expected: no_match
+    tr: {name: "European Investment Bank", hq_country: "LU", hq_city: "Luxembourg", domain: "eib.org", acronym: "EIB"}
+    rec: {name: "EUROPEAN CENTRAL BANK", country: "DE", city: "FRANKFURT", domain: "ecb.europa.eu", short_name: "ECB"}
+  - id: tn_28_digital_europe_vs_digital_sme
+    expected: no_match
+    tr: {name: "DIGITALEUROPE", hq_country: "BE", hq_city: "Brussels", domain: "digitaleurope.org", acronym: "DE"}
+    rec: {name: "EUROPEAN DIGITAL SME ALLIANCE", country: "BE", city: "BRUSSELS", domain: "digitalsme.eu", short_name: "DSME"}
+  - id: tn_29_energy_community_vs_energy_cities
+    expected: no_match
+    tr: {name: "Energy Community Secretariat", hq_country: "AT", hq_city: "Vienna", domain: "energy-community.org", acronym: "ECS"}
+    rec: {name: "ENERGY CITIES ASSOCIATION", country: "FR", city: "BESANCON", domain: "energy-cities.eu", short_name: "EC"}
+  - id: tn_30_european_agri_vs_european_food
+    expected: no_match
+    tr: {name: "European Agricultural Machinery Association", hq_country: "BE", hq_city: "Brussels", domain: "cema-agri.org", acronym: "CEMA"}
+    rec: {name: "EUROPEAN FOOD SAFETY PLATFORM", country: "BE", city: "BRUSSELS", domain: "efsp.eu", short_name: "EFSP"}

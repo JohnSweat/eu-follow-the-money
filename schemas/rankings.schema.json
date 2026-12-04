@@ -1,0 +1,109 @@
+{
+  "$defs": {
+    "RankingItemModel": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "country": {
+          "default": "",
+          "title": "Country",
+          "type": "string"
+        },
+        "sector": {
+          "enum": [
+            "corporate",
+            "association",
+            "ngo",
+            "research",
+            "consultancy",
+            "public_other"
+          ],
+          "title": "Sector",
+          "type": "string"
+        },
+        "overlap_kind": {
+          "enum": [
+            "direct",
+            "group",
+            "tr_only",
+            "funding_only"
+          ],
+          "title": "Overlap Kind",
+          "type": "string"
+        },
+        "is_broad_umbrella": {
+          "default": false,
+          "title": "Is Broad Umbrella",
+          "type": "boolean"
+        },
+        "lenses": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lenses",
+          "type": "array"
+        },
+        "tr_lobby_mid_eur": {
+          "default": 0.0,
+          "title": "Tr Lobby Mid Eur",
+          "type": "number"
+        },
+        "fts_annual_avg_eur": {
+          "default": 0.0,
+          "title": "Fts Annual Avg Eur",
+          "type": "number"
+        },
+        "cordis_total_eur": {
+          "default": 0.0,
+          "title": "Cordis Total Eur",
+          "type": "number"
+        },
+        "betweenness": {
+          "default": 0.0,
+          "title": "Betweenness",
+          "type": "number"
+        },
+        "overlap_score": {
+          "default": 0.0,
+          "title": "Overlap Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "sector",
+        "overlap_kind"
+      ],
+      "title": "RankingItemModel",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "default": "3.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/RankingItemModel"
+      },
+      "title": "Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "title": "RankingsModel",
+  "type": "object"
+}

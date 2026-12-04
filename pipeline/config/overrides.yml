@@ -1,0 +1,134 @@
+# Curated entity-resolution overrides, negative non-match rules, and corporate group links
+# Every override is audited in the Match-Audit panel and tested in pytest.
+
+# Exact manual merges (tr_id -> cordis_pic or fts_vat)
+force_matches: []
+
+# Explicit negative rules preventing false-positive LegalEntity merges
+# (entities remain separate LegalEntity nodes; may still share AFFILIATED_GROUP edge if in same group)
+not_same_entity:
+  - left: "siemens"
+    right: "siemens energy"
+    reason: "Eigenständige börsennotierte Gesellschaft (Siemens Energy AG vs. Siemens AG)"
+  - left: "siemens"
+    right: "siemens healthineers"
+    reason: "Eigenständige börsennotierte Tochtergesellschaft"
+  - left: "european digital energy"
+    right: "european digital health"
+    reason: "Unterschiedliche Branchenverbände mit ähnlichen Brüsseler Sammelbegriffen"
+  - left: "meta"
+    right: "meta bionics"
+    reason: "Namenskollision (Big Tech vs. KMU)"
+  - left: "total"
+    right: "total logistics"
+    reason: "Namenskollision auf generischem Kurznamen"
+
+# Curated corporate group aliases (connects entities whose domains differ across TR/CORDIS/FTS)
+corporate_groups:
+  alphabet_google:
+    label: "Alphabet / Google"
+    domains:
+      - "google.com"
+      - "abc.xyz"
+      - "deepmind.com"
+      - "youtube.com"
+    name_prefixes:
+      - "google "
+      - "alphabet "
+      - "deepmind"
+  samsung:
+    label: "Samsung Group"
+    domains:
+      - "samsung.com"
+      - "samsung.eu"
+    name_prefixes:
+      - "samsung "
+  airbus:
+    label: "Airbus SE"
+    domains:
+      - "airbus.com"
+    name_prefixes:
+      - "airbus"
+  thales:
+    label: "Thales Group"
+    domains:
+      - "thalesgroup.com"
+    name_prefixes:
+      - "thales"
+  siemens:
+    label: "Siemens AG"
+    domains:
+      - "siemens.com"
+    name_prefixes:
+      - "siemens aktiengesellschaft"
+      - "siemens ag"
+      - "siemens mobility"
+      - "siemens industry software"
+  bosch:
+    label: "Robert Bosch"
+    domains:
+      - "bosch.com"
+      - "bosch.de"
+    name_prefixes:
+      - "robert bosch"
+  leonardo:
+    label: "Leonardo S.p.A."
+    domains:
+      - "leonardo.com"
+      - "leonardocompany.com"
+    name_prefixes:
+      - "leonardo"
+  shell:
+    label: "Shell plc"
+    domains:
+      - "shell.com"
+    name_prefixes:
+      - "shell "
+  novartis:
+    label: "Novartis AG"
+    domains:
+      - "novartis.com"
+    name_prefixes:
+      - "novartis"
+  meta:
+    label: "Meta Platforms"
+    domains:
+      - "meta.com"
+      - "fb.com"
+    name_prefixes:
+      - "meta platforms"
+      - "facebook ireland"
+  microsoft:
+    label: "Microsoft"
+    domains:
+      - "microsoft.com"
+    name_prefixes:
+      - "microsoft"
+  huawei:
+    label: "Huawei Technologies"
+    domains:
+      - "huawei.com"
+    name_prefixes:
+      - "huawei"
+
+# High-precision client name aliases for TR Section I REPRESENTS edges (exact canonical match only)
+client_aliases:
+  "google": "google"
+  "google llc": "google"
+  "meta": "meta platforms"
+  "meta platforms": "meta platforms"
+  "meta platforms ireland": "meta platforms"
+  "airbus": "airbus"
+  "airbus se": "airbus"
+  "siemens": "siemens"
+  "siemens ag": "siemens"
+  "robert bosch": "robert bosch"
+  "bosch": "robert bosch"
+  "microsoft": "microsoft"
+  "microsoft corporation": "microsoft"
+  "huawei": "huawei technologies"
+  "shell": "shell companies"
+  "novartis": "novartis international"
+  "thales": "thales"
+  "samsung": "samsung electronics europe"
+  "leonardo": "leonardo"

@@ -1,0 +1,610 @@
+{
+  "$defs": {
+    "AmountBreakdownItem": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "amount_eur": {
+          "title": "Amount Eur",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "amount_eur"
+      ],
+      "title": "AmountBreakdownItem",
+      "type": "object"
+    },
+    "ClientItem": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "revenue_min_eur": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revenue Min Eur"
+        },
+        "revenue_max_eur": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revenue Max Eur"
+        },
+        "revenue_mid_eur": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revenue Mid Eur"
+        },
+        "proposal": {
+          "default": "",
+          "title": "Proposal",
+          "type": "string"
+        },
+        "resolved_entity_id": {
+          "default": "",
+          "title": "Resolved Entity Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ClientItem",
+      "type": "object"
+    },
+    "CordisProjectItem": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "acronym": {
+          "default": "",
+          "title": "Acronym",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "ec_contribution_eur": {
+          "title": "Ec Contribution Eur",
+          "type": "number"
+        },
+        "start_date": {
+          "default": "",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "end_date": {
+          "default": "",
+          "title": "End Date",
+          "type": "string"
+        },
+        "lenses": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lenses",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "title",
+        "role",
+        "ec_contribution_eur"
+      ],
+      "title": "CordisProjectItem",
+      "type": "object"
+    },
+    "CorporateGroupRollup": {
+      "additionalProperties": false,
+      "properties": {
+        "group_id": {
+          "title": "Group Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "group_overlap": {
+          "title": "Group Overlap",
+          "type": "boolean"
+        },
+        "total_lobby_mid_eur": {
+          "title": "Total Lobby Mid Eur",
+          "type": "number"
+        },
+        "total_fts_annual_eur": {
+          "title": "Total Fts Annual Eur",
+          "type": "number"
+        },
+        "total_fts_all_eur": {
+          "title": "Total Fts All Eur",
+          "type": "number"
+        },
+        "total_cordis_eur": {
+          "title": "Total Cordis Eur",
+          "type": "number"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/GroupMemberSummary"
+          },
+          "title": "Members",
+          "type": "array"
+        }
+      },
+      "required": [
+        "group_id",
+        "label",
+        "reason",
+        "group_overlap",
+        "total_lobby_mid_eur",
+        "total_fts_annual_eur",
+        "total_fts_all_eur",
+        "total_cordis_eur",
+        "members"
+      ],
+      "title": "CorporateGroupRollup",
+      "type": "object"
+    },
+    "GroupMemberSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "country": {
+          "default": "",
+          "title": "Country",
+          "type": "string"
+        },
+        "has_tr": {
+          "default": false,
+          "title": "Has Tr",
+          "type": "boolean"
+        },
+        "has_fts": {
+          "default": false,
+          "title": "Has Fts",
+          "type": "boolean"
+        },
+        "has_cordis": {
+          "default": false,
+          "title": "Has Cordis",
+          "type": "boolean"
+        },
+        "tr_lobby_mid_eur": {
+          "default": 0.0,
+          "title": "Tr Lobby Mid Eur",
+          "type": "number"
+        },
+        "fts_annual_avg_eur": {
+          "default": 0.0,
+          "title": "Fts Annual Avg Eur",
+          "type": "number"
+        },
+        "cordis_total_eur": {
+          "default": 0.0,
+          "title": "Cordis Total Eur",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "GroupMemberSummary",
+      "type": "object"
+    },
+    "MatchEvidenceModel": {
+      "additionalProperties": false,
+      "properties": {
+        "source_pair": {
+          "title": "Source Pair",
+          "type": "string"
+        },
+        "tier": {
+          "title": "Tier",
+          "type": "string"
+        },
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "probability": {
+          "title": "Probability",
+          "type": "number"
+        },
+        "bayes_weights": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Bayes Weights",
+          "type": "object"
+        },
+        "matched_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Matched Fields",
+          "type": "array"
+        },
+        "left_id": {
+          "default": "",
+          "title": "Left Id",
+          "type": "string"
+        },
+        "right_id": {
+          "default": "",
+          "title": "Right Id",
+          "type": "string"
+        },
+        "left_name": {
+          "default": "",
+          "title": "Left Name",
+          "type": "string"
+        },
+        "right_name": {
+          "default": "",
+          "title": "Right Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_pair",
+        "tier",
+        "rule",
+        "probability"
+      ],
+      "title": "MatchEvidenceModel",
+      "type": "object"
+    },
+    "OrgDossierModel": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "acronym": {
+          "default": "",
+          "title": "Acronym",
+          "type": "string"
+        },
+        "sector": {
+          "enum": [
+            "corporate",
+            "association",
+            "ngo",
+            "research",
+            "consultancy",
+            "public_other"
+          ],
+          "title": "Sector",
+          "type": "string"
+        },
+        "country": {
+          "default": "",
+          "title": "Country",
+          "type": "string"
+        },
+        "city": {
+          "default": "",
+          "title": "City",
+          "type": "string"
+        },
+        "domain": {
+          "default": "",
+          "title": "Domain",
+          "type": "string"
+        },
+        "website": {
+          "default": "",
+          "title": "Website",
+          "type": "string"
+        },
+        "tr_id": {
+          "default": "",
+          "title": "Tr Id",
+          "type": "string"
+        },
+        "pic": {
+          "default": "",
+          "title": "Pic",
+          "type": "string"
+        },
+        "vat": {
+          "default": "",
+          "title": "Vat",
+          "type": "string"
+        },
+        "ror_id": {
+          "default": "",
+          "title": "Ror Id",
+          "type": "string"
+        },
+        "lenses": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lenses",
+          "type": "array"
+        },
+        "is_broad_umbrella": {
+          "default": false,
+          "title": "Is Broad Umbrella",
+          "type": "boolean"
+        },
+        "overlap_kind": {
+          "enum": [
+            "direct",
+            "group",
+            "tr_only",
+            "funding_only"
+          ],
+          "title": "Overlap Kind",
+          "type": "string"
+        },
+        "tr_category": {
+          "default": "",
+          "title": "Tr Category",
+          "type": "string"
+        },
+        "tr_section": {
+          "default": "",
+          "title": "Tr Section",
+          "type": "string"
+        },
+        "tr_fin_kind": {
+          "default": "",
+          "title": "Tr Fin Kind",
+          "type": "string"
+        },
+        "tr_fin_period": {
+          "default": "",
+          "title": "Tr Fin Period",
+          "type": "string"
+        },
+        "tr_lobby_min_eur": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tr Lobby Min Eur"
+        },
+        "tr_lobby_max_eur": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tr Lobby Max Eur"
+        },
+        "tr_lobby_mid_eur": {
+          "default": 0.0,
+          "title": "Tr Lobby Mid Eur",
+          "type": "number"
+        },
+        "tr_eu_grants_eur": {
+          "default": 0.0,
+          "title": "Tr Eu Grants Eur",
+          "type": "number"
+        },
+        "tr_fte": {
+          "default": 0.0,
+          "title": "Tr Fte",
+          "type": "number"
+        },
+        "tr_ep_passes": {
+          "default": 0,
+          "title": "Tr Ep Passes",
+          "type": "integer"
+        },
+        "tr_interests": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tr Interests",
+          "type": "array"
+        },
+        "clients": {
+          "items": {
+            "$ref": "#/$defs/ClientItem"
+          },
+          "title": "Clients",
+          "type": "array"
+        },
+        "fts_years": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Fts Years",
+          "type": "array"
+        },
+        "fts_total_eur": {
+          "default": 0.0,
+          "title": "Fts Total Eur",
+          "type": "number"
+        },
+        "fts_annual_avg_eur": {
+          "default": 0.0,
+          "title": "Fts Annual Avg Eur",
+          "type": "number"
+        },
+        "fts_horizon_eur": {
+          "default": 0.0,
+          "title": "Fts Horizon Eur",
+          "type": "number"
+        },
+        "fts_non_horizon_eur": {
+          "default": 0.0,
+          "title": "Fts Non Horizon Eur",
+          "type": "number"
+        },
+        "fts_by_year": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Fts By Year",
+          "type": "object"
+        },
+        "fts_top_programmes": {
+          "items": {
+            "$ref": "#/$defs/AmountBreakdownItem"
+          },
+          "title": "Fts Top Programmes",
+          "type": "array"
+        },
+        "fts_top_departments": {
+          "items": {
+            "$ref": "#/$defs/AmountBreakdownItem"
+          },
+          "title": "Fts Top Departments",
+          "type": "array"
+        },
+        "cordis_total_eur": {
+          "default": 0.0,
+          "title": "Cordis Total Eur",
+          "type": "number"
+        },
+        "cordis_project_count": {
+          "default": 0,
+          "title": "Cordis Project Count",
+          "type": "integer"
+        },
+        "cordis_coordinator_count": {
+          "default": 0,
+          "title": "Cordis Coordinator Count",
+          "type": "integer"
+        },
+        "cordis_top_projects": {
+          "items": {
+            "$ref": "#/$defs/CordisProjectItem"
+          },
+          "title": "Cordis Top Projects",
+          "type": "array"
+        },
+        "corporate_group": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CorporateGroupRollup"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "match_tier": {
+          "default": "none",
+          "enum": [
+            "exact",
+            "high",
+            "review",
+            "none"
+          ],
+          "title": "Match Tier",
+          "type": "string"
+        },
+        "match_probability": {
+          "default": 0.0,
+          "title": "Match Probability",
+          "type": "number"
+        },
+        "match_evidences": {
+          "items": {
+            "$ref": "#/$defs/MatchEvidenceModel"
+          },
+          "title": "Match Evidences",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "sector",
+        "overlap_kind"
+      ],
+      "title": "OrgDossierModel",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "shard": {
+      "title": "Shard",
+      "type": "string"
+    },
+    "dossiers": {
+      "additionalProperties": {
+        "$ref": "#/$defs/OrgDossierModel"
+      },
+      "title": "Dossiers",
+      "type": "object"
+    }
+  },
+  "required": [
+    "shard",
+    "dossiers"
+  ],
+  "title": "OrgShardModel",
+  "type": "object"
+}

@@ -1,0 +1,267 @@
+{
+  "$defs": {
+    "GraphEdgeModel": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "edge_type": {
+          "enum": [
+            "CO_PARTICIPATES",
+            "AFFILIATED_GROUP",
+            "REPRESENTS"
+          ],
+          "title": "Edge Type",
+          "type": "string"
+        },
+        "weight": {
+          "default": 1.0,
+          "title": "Weight",
+          "type": "number"
+        },
+        "confidence_tier": {
+          "default": "exact",
+          "enum": [
+            "exact",
+            "high",
+            "review"
+          ],
+          "title": "Confidence Tier",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        },
+        "evidence": {
+          "default": "",
+          "title": "Evidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "target",
+        "edge_type"
+      ],
+      "title": "GraphEdgeModel",
+      "type": "object"
+    },
+    "GraphNodeModel": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "acronym": {
+          "default": "",
+          "title": "Acronym",
+          "type": "string"
+        },
+        "sector": {
+          "enum": [
+            "corporate",
+            "association",
+            "ngo",
+            "research",
+            "consultancy",
+            "public_other"
+          ],
+          "title": "Sector",
+          "type": "string"
+        },
+        "country": {
+          "default": "",
+          "title": "Country",
+          "type": "string"
+        },
+        "lenses": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lenses",
+          "type": "array"
+        },
+        "is_broad_umbrella": {
+          "default": false,
+          "title": "Is Broad Umbrella",
+          "type": "boolean"
+        },
+        "overlap_kind": {
+          "enum": [
+            "direct",
+            "group",
+            "tr_only",
+            "funding_only"
+          ],
+          "title": "Overlap Kind",
+          "type": "string"
+        },
+        "match_tier": {
+          "default": "none",
+          "enum": [
+            "exact",
+            "high",
+            "review",
+            "none"
+          ],
+          "title": "Match Tier",
+          "type": "string"
+        },
+        "match_probability": {
+          "default": 0.0,
+          "title": "Match Probability",
+          "type": "number"
+        },
+        "corporate_group_id": {
+          "default": "",
+          "title": "Corporate Group Id",
+          "type": "string"
+        },
+        "corporate_group_label": {
+          "default": "",
+          "title": "Corporate Group Label",
+          "type": "string"
+        },
+        "has_tr": {
+          "default": false,
+          "title": "Has Tr",
+          "type": "boolean"
+        },
+        "has_fts": {
+          "default": false,
+          "title": "Has Fts",
+          "type": "boolean"
+        },
+        "has_cordis": {
+          "default": false,
+          "title": "Has Cordis",
+          "type": "boolean"
+        },
+        "tr_lobby_mid_eur": {
+          "default": 0.0,
+          "title": "Tr Lobby Mid Eur",
+          "type": "number"
+        },
+        "fts_annual_avg_eur": {
+          "default": 0.0,
+          "title": "Fts Annual Avg Eur",
+          "type": "number"
+        },
+        "fts_non_horizon_eur": {
+          "default": 0.0,
+          "title": "Fts Non Horizon Eur",
+          "type": "number"
+        },
+        "cordis_total_eur": {
+          "default": 0.0,
+          "title": "Cordis Total Eur",
+          "type": "number"
+        },
+        "cordis_project_count": {
+          "default": 0,
+          "title": "Cordis Project Count",
+          "type": "integer"
+        },
+        "community_id": {
+          "default": 0,
+          "title": "Community Id",
+          "type": "integer"
+        },
+        "degree": {
+          "default": 0,
+          "title": "Degree",
+          "type": "integer"
+        },
+        "betweenness": {
+          "default": 0.0,
+          "title": "Betweenness",
+          "type": "number"
+        },
+        "pagerank": {
+          "default": 0.0,
+          "title": "Pagerank",
+          "type": "number"
+        },
+        "shard": {
+          "title": "Shard",
+          "type": "string"
+        },
+        "x": {
+          "default": 0.0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "default": 0.0,
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "sector",
+        "overlap_kind",
+        "shard"
+      ],
+      "title": "GraphNodeModel",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "default": "3.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "layout_computed": {
+      "default": false,
+      "title": "Layout Computed",
+      "type": "boolean"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/GraphNodeModel"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/GraphEdgeModel"
+      },
+      "title": "Edges",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generated_at",
+    "nodes",
+    "edges"
+  ],
+  "title": "GraphCoreModel",
+  "type": "object"
+}

@@ -1,0 +1,22 @@
+# Dependencies & virtualenvs
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Build outputs
+dist/
+*.tsbuildinfo
+
+# Pipeline raw downloads, DuckDB working DB & Parquet cache (never commit large binaries!)
+pipeline/.cache/
+*.duckdb
+*.duckdb.wal
+*.parquet
+
+# OS & editor
+.DS_Store
+.env
+.env.local
