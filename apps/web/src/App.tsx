@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Layers, LocateFixed, Minus, Plus, X } from "lucide-react";
+import { Compass, Layers, LocateFixed, Minus, Plus, RotateCcw, X } from "lucide-react";
 import {
   DACH_COUNTRIES,
   EDGE_META,
@@ -13,6 +13,7 @@ import {
 import { loadInitialDataset, loadOrgDossier, type LoadedDataset } from "./data/loader";
 import {
   GraphCanvas,
+  type DensityTier,
   type FocusPreset,
   type GraphCanvasHandle,
   type SizeMetric,
@@ -23,11 +24,26 @@ import { PathfinderBar } from "./components/PathfinderBar";
 import { DetailInspector } from "./components/DetailInspector";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 
+const ALL_SECTORS: readonly SectorType[] = [
+  "corporate",
+  "association",
+  "ngo",
+  "research",
+  "consultancy",
+  "public_other",
+];
+
 const LEGEND_EDGE_TYPES: readonly EdgeType[] = [
   "AFFILIATED_GROUP",
   "REPRESENTS",
   "CO_PARTICIPATES",
 ];
+
+const DENSITY_LIMITS: Record<DensityTier, number> = {
+  compact: 300,
+  medium: 1000,
+  all: Number.POSITIVE_INFINITY,
+};
 
 function parseOrgIdFromHash(hash: string): string | null {
   const match = /(?:^#|&)org=([^&]+)/.exec(hash);
@@ -38,6 +54,13 @@ function parseOrgIdFromHash(hash: string): string | null {
   } catch {
     return null;
   }
+}
+
+function rankNodeForCoreSlice(n: GraphNode): number {
+  const overlapMult = n.overlap_kind === "direct" ? 1.5 : n.overlap_kind === "group" ? 1.35 : 0.7;
+  const financial = n.tr_lobby_mid_eur * 4 + n.cordis_total_eur * 0.4 + n.fts_annual_avg_eur * 0.8;
+  const structural = n.degree * 250_000 + n.betweenness * 5_000_000;
+  return (financial + structural) * overlapMult;
 }
 
 export function App() {
@@ -54,9 +77,16 @@ function AppWorkspace() {
 
   const [activeLenses, setActiveLenses] = useState<Set<string>>(new Set());
   const [preset, setPreset] = useState<FocusPreset>("all");
+  const [densityTier, setDensityTier] = useState<DensityTier>("compact");
   const [sizeMetric, setSizeMetric] = useState<SizeMetric>("lobby");
   const [excludeUmbrellas, setExcludeUmbrellas] = useState(false);
   const [showReviewMatches, setShowReviewMatches] = useState(true);
+  const [activeSectors, setActiveSectors] = useState<Set<SectorType>>(() => new Set(ALL_SECTORS));
+  const [activeEdgeTypes, setActiveEdgeTypes] = useState<Set<EdgeType>>(
+    () => new Set(LEGEND_EDGE_TYPES),
+  );
+  const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
+  const [storyStripDismissed, setStoryStripDismissed] = useState(false);
 
   const [rankingOpen, setRankingOpen] = useState(true);
   const [legendOpen, setLegendOpen] = useState<boolean>(() =>
@@ -122,13 +152,24 @@ function AppWorkspace() {
     return set;
   }, [dataset]);
 
+  const pathResult = useMemo(() => {
+    if (!dataset || !pathfinderOpen || !pathSourceId || !pathTargetId) return null;
+    return findShortestPath(dataset.core, pathSourceId, pathTargetId);
+  }, [dataset, pathfinderOpen, pathSourceId, pathTargetId]);
+
+  // Unified Single-Source-of-Truth visible node set shared by BOTH GraphCanvas & RankingDrawer
   const visibleNodeIds = useMemo(() => {
     const set = new Set<string>();
     if (!dataset) return set;
     const totalLenses = dataset.meta.lenses.length;
+    const filterBySector = activeSectors.size > 0 && activeSectors.size < ALL_SECTORS.length;
+    const requireConnected = densityTier !== "all";
+
+    const matching: GraphNode[] = [];
     for (const n of dataset.core.nodes) {
       if (excludeUmbrellas && n.is_broad_umbrella) continue;
       if (!showReviewMatches && n.match_tier === "review") continue;
+      if (filterBySector && !activeSectors.has(n.sector)) continue;
 
       if (activeLenses.size > 0 && activeLenses.size < totalLenses) {
         if (!n.lenses.some((l) => activeLenses.has(l))) continue;
@@ -139,10 +180,47 @@ function AppWorkspace() {
       if (preset === "groups" && !n.corporate_group_id) continue;
       if (preset === "dach" && !DACH_COUNTRIES.has(n.country)) continue;
 
-      set.add(n.id);
+      if (requireConnected && n.degree === 0) continue;
+
+      matching.push(n);
     }
+
+    const limit = DENSITY_LIMITS[densityTier];
+    if (matching.length > limit) {
+      matching.sort((a, b) => rankNodeForCoreSlice(b) - rankNodeForCoreSlice(a));
+      matching.length = limit;
+    }
+
+    for (const n of matching) set.add(n.id);
+
+    // Always keep currently selected node + its corporate group + active pathfinder hops visible
+    if (selectedId && nodeMap.has(selectedId)) {
+      set.add(selectedId);
+      const sel = nodeMap.get(selectedId)!;
+      if (sel.corporate_group_id) {
+        for (const n of dataset.core.nodes) {
+          if (n.corporate_group_id === sel.corporate_group_id) set.add(n.id);
+        }
+      }
+    }
+    if (pathResult?.found) {
+      for (const n of pathResult.nodes) set.add(n.id);
+    }
+
     return set;
-  }, [dataset, activeLenses, preset, excludeUmbrellas, showReviewMatches, representsParticipantIds]);
+  }, [
+    dataset,
+    activeLenses,
+    preset,
+    densityTier,
+    excludeUmbrellas,
+    showReviewMatches,
+    activeSectors,
+    representsParticipantIds,
+    selectedId,
+    nodeMap,
+    pathResult,
+  ]);
 
   const selectedNode = selectedId ? nodeMap.get(selectedId) ?? null : null;
 
@@ -238,17 +316,12 @@ function AppWorkspace() {
     };
   }, [selectedNode]);
 
-  const pathResult = useMemo(() => {
-    if (!dataset || !pathfinderOpen || !pathSourceId || !pathTargetId) return null;
-    return findShortestPath(dataset.core, pathSourceId, pathTargetId);
-  }, [dataset, pathfinderOpen, pathSourceId, pathTargetId]);
-
   const handleToggleLens = useCallback(
     (lensId: string) => {
       if (!dataset) return;
+      setActiveStoryId(null);
       const allIds = dataset.meta.lenses.map((l) => l.id);
       setActiveLenses((prev) => {
-        // Clicking a lens while all 5 are active isolates that single lens cleanly!
         if (prev.size === allIds.length) {
           return new Set([lensId]);
         }
@@ -266,15 +339,107 @@ function AppWorkspace() {
 
   const handleResetLenses = useCallback(() => {
     if (!dataset) return;
+    setActiveStoryId(null);
     setActiveLenses(new Set(dataset.meta.lenses.map((l) => l.id)));
   }, [dataset]);
+
+  const handleToggleSector = useCallback((sector: SectorType) => {
+    setActiveStoryId(null);
+    setActiveSectors((prev) => {
+      if (prev.size === ALL_SECTORS.length) {
+        return new Set([sector]);
+      }
+      const next = new Set(prev);
+      if (next.has(sector)) {
+        next.delete(sector);
+        return next.size === 0 ? new Set(ALL_SECTORS) : next;
+      }
+      next.add(sector);
+      return next;
+    });
+  }, []);
+
+  const handleToggleEdgeType = useCallback((edgeType: EdgeType) => {
+    setActiveStoryId(null);
+    setActiveEdgeTypes((prev) => {
+      const next = new Set(prev);
+      if (next.has(edgeType)) {
+        next.delete(edgeType);
+        return next.size === 0 ? new Set(LEGEND_EDGE_TYPES) : next;
+      }
+      next.add(edgeType);
+      return next;
+    });
+  }, []);
 
   const handleSelectAndFly = useCallback((id: string) => {
     setSelectedId(id);
     setTimeout(() => {
       canvasRef.current?.flyToNode(id);
-    }, 30);
+    }, 50);
   }, []);
+
+  const handleResetView = useCallback(() => {
+    if (!dataset) return;
+    setActiveStoryId(null);
+    setActiveLenses(new Set(dataset.meta.lenses.map((l) => l.id)));
+    setPreset("all");
+    setDensityTier("compact");
+    setExcludeUmbrellas(false);
+    setShowReviewMatches(true);
+    setActiveSectors(new Set(ALL_SECTORS));
+    setActiveEdgeTypes(new Set(LEGEND_EDGE_TYPES));
+    setEgoMode(false);
+    setSelectedId(null);
+    setTimeout(() => canvasRef.current?.resetCamera(), 50);
+  }, [dataset]);
+
+  const handleApplyStory = useCallback(
+    (storyId: "defense_groups" | "lobby_agencies" | "energy_heavyweights") => {
+      if (!dataset) return;
+      const allLensIds = dataset.meta.lenses.map((l) => l.id);
+      setActiveStoryId(storyId);
+      setEgoMode(false);
+      setPathfinderOpen(false);
+      setActiveSectors(new Set(ALL_SECTORS));
+
+      if (storyId === "defense_groups") {
+        setActiveLenses(new Set(["defense_security_space"]));
+        setPreset("groups");
+        setDensityTier("medium");
+        setExcludeUmbrellas(false);
+        setActiveEdgeTypes(new Set<EdgeType>(["AFFILIATED_GROUP", "REPRESENTS"]));
+        setSizeMetric("cordis");
+        const airbus = dataset.core.nodes.find(
+          (n) => n.corporate_group_label === "Airbus SE" && n.has_tr,
+        );
+        if (airbus) handleSelectAndFly(airbus.id);
+      } else if (storyId === "lobby_agencies") {
+        setActiveLenses(new Set(allLensIds));
+        setPreset("represents");
+        setDensityTier("medium");
+        setExcludeUmbrellas(false);
+        setActiveEdgeTypes(new Set<EdgeType>(["REPRESENTS", "AFFILIATED_GROUP"]));
+        setSizeMetric("lobby");
+        const agency = dataset.core.nodes.find((n) =>
+          n.label.toLowerCase().includes("fleishman"),
+        );
+        if (agency) handleSelectAndFly(agency.id);
+      } else {
+        setActiveLenses(new Set(["energy_climate_mobility"]));
+        setPreset("overlap");
+        setDensityTier("compact");
+        setExcludeUmbrellas(true);
+        setActiveEdgeTypes(new Set(LEGEND_EDGE_TYPES));
+        setSizeMetric("lobby");
+        const energyLead = dataset.core.nodes.find(
+          (n) => n.label.toLowerCase().includes("equinor") || n.label.toLowerCase().includes("rwe ag"),
+        );
+        if (energyLead) handleSelectAndFly(energyLead.id);
+      }
+    },
+    [dataset, handleSelectAndFly],
+  );
 
   if (error) {
     return (
@@ -298,6 +463,14 @@ function AppWorkspace() {
     );
   }
 
+  const hasCustomFilters =
+    activeStoryId !== null ||
+    activeSectors.size < ALL_SECTORS.length ||
+    activeEdgeTypes.size < LEGEND_EDGE_TYPES.length ||
+    preset !== "all" ||
+    activeLenses.size < dataset.meta.lenses.length ||
+    excludeUmbrellas;
+
   return (
     <div className="app-shell">
       <TopToolbar
@@ -307,7 +480,15 @@ function AppWorkspace() {
         onToggleLens={handleToggleLens}
         onResetLenses={handleResetLenses}
         preset={preset}
-        onSelectPreset={setPreset}
+        onSelectPreset={(p) => {
+          setActiveStoryId(null);
+          setPreset(p);
+        }}
+        densityTier={densityTier}
+        onDensityTierChange={(d) => {
+          setActiveStoryId(null);
+          setDensityTier(d);
+        }}
         sizeMetric={sizeMetric}
         onSizeMetricChange={setSizeMetric}
         excludeUmbrellas={excludeUmbrellas}
@@ -330,11 +511,10 @@ function AppWorkspace() {
           <GraphCanvas
             ref={canvasRef}
             core={dataset.core}
-            activeLenses={activeLenses}
-            preset={preset}
+            visibleNodeIds={visibleNodeIds}
+            activeEdgeTypes={activeEdgeTypes}
+            densityTier={densityTier}
             sizeMetric={sizeMetric}
-            excludeUmbrellas={excludeUmbrellas}
-            showReviewMatches={showReviewMatches}
             selectedId={selectedId}
             selectedDossier={selectedDossier}
             egoMode={egoMode}
@@ -343,6 +523,60 @@ function AppWorkspace() {
             onVisibleCountsChange={setVisibleCounts}
           />
         </ErrorBoundary>
+
+        {!storyStripDismissed && !pathfinderOpen && !egoMode && (
+          <div id="story-strip" className="story-strip" role="region" aria-label="Story-Einstiege">
+            <span className="story-kicker">
+              <Compass size={13} aria-hidden="true" />
+              Einstiege:
+            </span>
+            <button
+              id="story-defense-groups"
+              type="button"
+              className={`story-chip ${activeStoryId === "defense_groups" ? "active" : ""}`}
+              onClick={() => handleApplyStory("defense_groups")}
+            >
+              Rüstung &amp; Raumfahrt-Konzerne
+            </button>
+            <button
+              id="story-lobby-agencies"
+              type="button"
+              className={`story-chip ${activeStoryId === "lobby_agencies" ? "active" : ""}`}
+              onClick={() => handleApplyStory("lobby_agencies")}
+            >
+              Brüsseler Lobby-Agenturen
+            </button>
+            <button
+              id="story-energy-heavyweights"
+              type="button"
+              className={`story-chip ${activeStoryId === "energy_heavyweights" ? "active" : ""}`}
+              onClick={() => handleApplyStory("energy_heavyweights")}
+            >
+              Energie &amp; Klima-Schwergewichte
+            </button>
+            {hasCustomFilters && (
+              <button
+                id="story-reset-view"
+                type="button"
+                className="story-chip story-reset"
+                onClick={handleResetView}
+                title="Alle Filter zurücksetzen"
+              >
+                <RotateCcw size={11} />
+                Reset
+              </button>
+            )}
+            <button
+              id="dismiss-story-strip-btn"
+              type="button"
+              className="legend-close-btn"
+              onClick={() => setStoryStripDismissed(true)}
+              aria-label="Einstiegs-Leiste ausblenden"
+            >
+              <X size={13} />
+            </button>
+          </div>
+        )}
 
         {egoMode && selectedNode && (
           <div id="ego-mode-banner" className="ego-banner">
@@ -415,8 +649,11 @@ function AppWorkspace() {
               ·
             </span>
             <span className="status-pill-extra">
-              {dataset.meta.direct_overlap_count.toLocaleString("de-DE")} Direkt- /{" "}
-              {dataset.meta.group_overlap_count.toLocaleString("de-DE")} Konzern-Overlap
+              {densityTier === "compact"
+                ? "Top-300-Kern"
+                : densityTier === "medium"
+                  ? "Top-1.000-Kern"
+                  : `${dataset.meta.direct_overlap_count.toLocaleString("de-DE")} Direkt- / ${dataset.meta.group_overlap_count.toLocaleString("de-DE")} Konzern-Overlap`}
             </span>
           </div>
 
@@ -424,31 +661,77 @@ function AppWorkspace() {
             {legendOpen && (
               <div id="graph-legend-card" className="graph-legend-card" role="region" aria-label="Graph-Legende">
                 <div className="legend-header">
-                  <div className="legend-title">Sektoren</div>
-                  <button
-                    type="button"
-                    className="legend-close-btn"
-                    onClick={() => setLegendOpen(false)}
-                    aria-label="Legende einklappen"
-                  >
-                    <X size={13} />
-                  </button>
+                  <div className="legend-title">Sektoren · Filter</div>
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                    {activeSectors.size < ALL_SECTORS.length && (
+                      <button
+                        id="reset-sectors-btn"
+                        type="button"
+                        className="legend-reset-link"
+                        onClick={() => setActiveSectors(new Set(ALL_SECTORS))}
+                      >
+                        Alle
+                      </button>
+                    )}
+                    <button
+                      id="close-legend-btn"
+                      type="button"
+                      className="legend-close-btn"
+                      onClick={() => setLegendOpen(false)}
+                      aria-label="Legende einklappen"
+                    >
+                      <X size={13} />
+                    </button>
+                  </div>
                 </div>
                 <div className="legend-grid">
-                  {(Object.keys(SECTOR_META) as SectorType[]).map((s) => (
-                    <div key={s} className="legend-item">
-                      <span className="legend-dot" style={{ backgroundColor: SECTOR_META[s].color }} />
-                      <span>{SECTOR_META[s].label.split(" ")[0]}</span>
-                    </div>
-                  ))}
+                  {ALL_SECTORS.map((s) => {
+                    const active = activeSectors.has(s);
+                    return (
+                      <button
+                        key={s}
+                        id={`legend-sector-${s}`}
+                        type="button"
+                        aria-pressed={active}
+                        className={`legend-item-btn ${active ? "active" : "inactive"}`}
+                        onClick={() => handleToggleSector(s)}
+                      >
+                        <span className="legend-dot" style={{ backgroundColor: SECTOR_META[s].color }} />
+                        <span>{SECTOR_META[s].label.split(" ")[0]}</span>
+                      </button>
+                    );
+                  })}
                 </div>
                 <div className="legend-edges">
-                  {LEGEND_EDGE_TYPES.map((edgeType) => (
-                    <div key={edgeType} className="legend-item">
-                      <span className="legend-line" style={{ backgroundColor: EDGE_META[edgeType].color }} />
-                      <span>{EDGE_META[edgeType].label}</span>
-                    </div>
-                  ))}
+                  <div className="legend-header" style={{ marginBottom: 2 }}>
+                    <div className="legend-title">Kanten · An/Aus</div>
+                    {activeEdgeTypes.size < LEGEND_EDGE_TYPES.length && (
+                      <button
+                        id="reset-edges-btn"
+                        type="button"
+                        className="legend-reset-link"
+                        onClick={() => setActiveEdgeTypes(new Set(LEGEND_EDGE_TYPES))}
+                      >
+                        Alle
+                      </button>
+                    )}
+                  </div>
+                  {LEGEND_EDGE_TYPES.map((edgeType) => {
+                    const active = activeEdgeTypes.has(edgeType);
+                    return (
+                      <button
+                        key={edgeType}
+                        id={`legend-edge-${edgeType}`}
+                        type="button"
+                        aria-pressed={active}
+                        className={`legend-item-btn ${active ? "active" : "inactive"}`}
+                        onClick={() => handleToggleEdgeType(edgeType)}
+                      >
+                        <span className="legend-line" style={{ backgroundColor: EDGE_META[edgeType].color }} />
+                        <span>{EDGE_META[edgeType].label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}

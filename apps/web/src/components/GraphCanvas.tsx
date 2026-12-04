@@ -2,9 +2,9 @@ import { useEffect, useImperativeHandle, useMemo, useRef, forwardRef } from "rea
 import Graph from "graphology";
 import Sigma from "sigma";
 import {
-  DACH_COUNTRIES,
   EDGE_META,
   SECTOR_META,
+  type EdgeType,
   type GraphCore,
   type GraphEdge,
   type GraphNode,
@@ -14,6 +14,7 @@ import {
 
 export type SizeMetric = "lobby" | "fts" | "cordis" | "betweenness";
 export type FocusPreset = "all" | "overlap" | "represents" | "groups" | "dach";
+export type DensityTier = "compact" | "medium" | "all";
 
 export interface GraphCanvasHandle {
   flyToNode: (nodeId: string) => void;
@@ -24,11 +25,10 @@ export interface GraphCanvasHandle {
 
 interface GraphCanvasProps {
   core: GraphCore;
-  activeLenses: Set<string>;
-  preset: FocusPreset;
+  visibleNodeIds: Set<string>;
+  activeEdgeTypes: Set<EdgeType>;
+  densityTier: DensityTier;
   sizeMetric: SizeMetric;
-  excludeUmbrellas: boolean;
-  showReviewMatches: boolean;
   selectedId: string | null;
   selectedDossier: OrgDossier | null;
   egoMode: boolean;
@@ -37,26 +37,25 @@ interface GraphCanvasProps {
   onVisibleCountsChange: (counts: { visibleNodes: number; visibleEdges: number }) => void;
 }
 
-const MIN_NODE_SIZE = 2.4;
-const MAX_NODE_SIZE = 8.2;
+function computeNodeSize(node: GraphNode, metric: SizeMetric, compactBoost: boolean): number {
+  const minSize = compactBoost ? 3.2 : 2.4;
+  const maxSize = compactBoost ? 9.6 : 8.2;
 
-function computeNodeSize(node: GraphNode, metric: SizeMetric): number {
   let raw = 0;
   if (metric === "lobby") raw = node.tr_lobby_mid_eur;
   else if (metric === "fts") raw = node.fts_annual_avg_eur;
   else if (metric === "cordis") raw = node.cordis_total_eur;
   else raw = node.betweenness * 1_000_000;
 
-  if (raw <= 0) return MIN_NODE_SIZE;
+  if (raw <= 0) return minSize;
 
-  // Normalized logarithmic ramp spanning the graceful editorial range [2.4, 8.2]
   const norm =
     metric === "betweenness"
       ? Math.max(0, Math.min(1, (Math.log10(raw + 1) - 1.0) / 5.0))
       : Math.max(0, Math.min(1, (Math.log10(raw + 1) - 2.5) / 6.8));
-  const exponent = metric === "betweenness" ? 1.2 : 1.35;
-  const scaled = MIN_NODE_SIZE + Math.pow(norm, exponent) * (MAX_NODE_SIZE - MIN_NODE_SIZE);
-  return Math.max(MIN_NODE_SIZE, Math.min(MAX_NODE_SIZE, scaled));
+  const exponent = metric === "betweenness" ? 1.15 : 1.3;
+  const scaled = minSize + Math.pow(norm, exponent) * (maxSize - minSize);
+  return Math.max(minSize, Math.min(maxSize, scaled));
 }
 
 function getEdgeStyle(edge: GraphEdge): { color: string; size: number; zIndex: number } {
@@ -64,32 +63,45 @@ function getEdgeStyle(edge: GraphEdge): { color: string; size: number; zIndex: n
   if (edge.edge_type === "AFFILIATED_GROUP") {
     return {
       color: isReview ? EDGE_META.AFFILIATED_GROUP.reviewColor : "#DC2626",
-      size: 1.8,
+      size: 1.9,
       zIndex: 3,
     };
   }
   if (edge.edge_type === "REPRESENTS") {
     return {
       color: isReview ? EDGE_META.REPRESENTS.reviewColor : "#D97706",
-      size: 1.6,
+      size: 1.7,
       zIndex: 2,
     };
   }
   return {
-    color: isReview ? "#E2E8F0" : "#CBD5E1",
-    size: 0.7,
+    color: isReview ? "#E8EDF3" : "#DCE3EC",
+    size: 0.55,
     zIndex: 1,
   };
+}
+
+function nodeProminence(node: GraphNode, metric: SizeMetric): number {
+  const overlapBonus = node.overlap_kind === "direct" ? 1.4 : node.overlap_kind === "group" ? 1.25 : 0.8;
+  if (metric === "lobby") {
+    return (node.tr_lobby_mid_eur * 8 + node.fts_annual_avg_eur * 0.04 + node.cordis_total_eur * 0.03 + node.degree * 20_000) * overlapBonus;
+  }
+  if (metric === "fts") {
+    return (node.fts_annual_avg_eur * 2 + node.tr_lobby_mid_eur * 2 + node.degree * 25_000) * overlapBonus;
+  }
+  if (metric === "cordis") {
+    return (node.cordis_total_eur + node.tr_lobby_mid_eur * 2 + node.degree * 30_000) * overlapBonus;
+  }
+  return (node.betweenness * 100_000_000 + node.degree * 120_000 + node.tr_lobby_mid_eur) * overlapBonus;
 }
 
 export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(function GraphCanvas(
   {
     core,
-    activeLenses,
-    preset,
+    visibleNodeIds,
+    activeEdgeTypes,
+    densityTier,
     sizeMetric,
-    excludeUmbrellas,
-    showReviewMatches,
     selectedId,
     selectedDossier,
     egoMode,
@@ -103,38 +115,8 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
   const sigmaRef = useRef<Sigma | null>(null);
   const graphRef = useRef<Graph | null>(null);
   const hoveredRef = useRef<string | null>(null);
-
-  // Determine which base nodes satisfy active lenses + preset + toggles
-  const visibleBaseIds = useMemo(() => {
-    const representsParticipants = new Set<string>();
-    if (preset === "represents") {
-      for (const e of core.edges) {
-        if (e.edge_type === "REPRESENTS") {
-          representsParticipants.add(e.source);
-          representsParticipants.add(e.target);
-        }
-      }
-    }
-
-    const set = new Set<string>();
-    for (const n of core.nodes) {
-      if (excludeUmbrellas && n.is_broad_umbrella) continue;
-      if (!showReviewMatches && n.match_tier === "review") continue;
-
-      if (activeLenses.size > 0 && activeLenses.size < 5) {
-        const hitsLens = n.lenses.some((l) => activeLenses.has(l));
-        if (!hitsLens) continue;
-      }
-
-      if (preset === "overlap" && n.overlap_kind !== "direct" && n.overlap_kind !== "group") continue;
-      if (preset === "represents" && !representsParticipants.has(n.id)) continue;
-      if (preset === "groups" && !n.corporate_group_id) continue;
-      if (preset === "dach" && !DACH_COUNTRIES.has(n.country)) continue;
-
-      set.add(n.id);
-    }
-    return set;
-  }, [core, activeLenses, preset, excludeUmbrellas, showReviewMatches]);
+  const densityTierRef = useRef<DensityTier>(densityTier);
+  densityTierRef.current = densityTier;
 
   // Ego 1-hop neighborhood set when egoMode is active
   const egoSet = useMemo(() => {
@@ -157,6 +139,34 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
     return new Set(pathResult.edges.map((e) => e.id));
   }, [pathResult]);
 
+  // Select up to 18 spatially well-separated top anchor labels using horizontal-aware spacing
+  // (labels extend horizontally to the right, so x-clearance must be much wider than y-clearance).
+  const anchorLabelIds = useMemo(() => {
+    const candidates = core.nodes
+      .filter((n) => visibleNodeIds.has(n.id))
+      .sort((a, b) => nodeProminence(b, sizeMetric) - nodeProminence(a, sizeMetric));
+
+    const chosen: GraphNode[] = [];
+    const minDx = densityTier === "compact" ? 215 : 240;
+    const minDy = densityTier === "compact" ? 58 : 66;
+    const maxLabels = densityTier === "compact" ? 18 : 14;
+
+    for (const n of candidates) {
+      if (chosen.length >= maxLabels) break;
+      let tooClose = false;
+      for (const c of chosen) {
+        const dx = Math.abs(n.x - c.x);
+        const dy = Math.abs(n.y - c.y);
+        if (dx < minDx && dy < minDy) {
+          tooClose = true;
+          break;
+        }
+      }
+      if (!tooClose) chosen.push(n);
+    }
+    return new Set(chosen.map((n) => n.id));
+  }, [core.nodes, visibleNodeIds, sizeMetric, densityTier]);
+
   // Build Graphology MultiGraph instance once per core dataset so parallel edges are preserved 100%
   useEffect(() => {
     const container = containerRef.current;
@@ -168,7 +178,7 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
         label: n.label,
         x: n.x,
         y: n.y,
-        size: computeNodeSize(n, "lobby"),
+        size: computeNodeSize(n, "lobby", true),
         color: SECTOR_META[n.sector].color,
         nodeData: n,
         isVirtual: false,
@@ -202,15 +212,20 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
       labelSize: 12,
       labelWeight: "600",
       labelColor: { color: "#181B22" },
-      labelRenderedSizeThreshold: 11.5,
-      labelDensity: 0.45,
-      labelGridCellSize: 120,
-      defaultEdgeColor: "#CBD5E1",
+      labelRenderedSizeThreshold: 11.2,
+      labelDensity: 0.35,
+      labelGridCellSize: 160,
+      defaultEdgeColor: "#DCE3EC",
       defaultNodeColor: "#475569",
       minCameraRatio: 0.04,
       maxCameraRatio: 4,
       zIndex: true,
     });
+
+    // Frame the connected core generously when starting in compact/medium mode (without outer halo)
+    if (densityTierRef.current !== "all") {
+      sigma.getCamera().setState({ x: 0.5, y: 0.485, ratio: 0.85 });
+    }
 
     sigma.on("clickNode", ({ node }) => {
       if (node.startsWith("virt:")) return;
@@ -242,13 +257,24 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
     };
   }, [core, onSelectNode]);
 
+  // Adjust framing gently ONLY when densityTier actually changes between halo ("all") and core-only ("compact"/"medium")
+  const prevDensityRef = useRef<DensityTier>(densityTier);
+  useEffect(() => {
+    if (prevDensityRef.current === densityTier) return;
+    prevDensityRef.current = densityTier;
+    const sigma = sigmaRef.current;
+    if (!sigma || selectedId || egoMode) return;
+    const targetRatio = densityTier === "all" ? 1.0 : 0.85;
+    const targetY = densityTier === "all" ? 0.5 : 0.485;
+    sigma.getCamera().animate({ x: 0.5, y: targetY, ratio: targetRatio }, { duration: 320 });
+  }, [densityTier, selectedId, egoMode]);
+
   // Inject on-demand virtual Project & FTS Programme nodes ONLY while 1-hop Ego-Graph mode is active!
   useEffect(() => {
     const graph = graphRef.current;
     const sigma = sigmaRef.current;
     if (!graph || !sigma) return;
 
-    // Remove previous virtual nodes
     const existingVirtual = graph.filterNodes((id) => id.startsWith("virt:"));
     for (const vid of existingVirtual) {
       graph.dropNode(vid);
@@ -277,10 +303,8 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
         });
       });
 
-      // Scale virtual ring radius to local 1-hop neighbor spacing (floor 65) and alternate radii/angles
-      // so project and FTS labels fan out cleanly around the selected organization without piling up.
       const neighborDists: number[] = [];
-      graph.forEachNeighbor(selectedId, (nid, nattr) => {
+      graph.forEachNeighbor(selectedId, (_nid, nattr) => {
         if (nattr.isVirtual) return;
         const d = Math.hypot((Number(nattr.x) || 0) - cx, (Number(nattr.y) || 0) - cy);
         if (d > 1) neighborDists.push(d);
@@ -301,12 +325,12 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
             label: item.label,
             x: cx + Math.cos(angle) * r,
             y: cy + Math.sin(angle) * r,
-            size: 5.5,
+            size: 5.8,
             color: item.color,
             isVirtual: true,
           });
           graph.addEdgeWithKey(`ve:${item.id}`, selectedId, item.id, {
-            size: 1.4,
+            size: 1.5,
             color: item.edgeColor,
             zIndex: 2,
             isVirtual: true,
@@ -318,12 +342,13 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
     sigma.refresh();
   }, [egoMode, selectedId, selectedDossier]);
 
-  // Update node/edge reducers whenever filters, sizing, egoMode, or pathResult change
+  // Update node/edge reducers whenever filters, density, sizing, egoMode, or pathResult change
   useEffect(() => {
     const sigma = sigmaRef.current;
     const graph = graphRef.current;
     if (!sigma || !graph) return;
 
+    const compactBoost = densityTier !== "all";
     let visibleNodes = 0;
     let visibleEdges = 0;
     const activeIds = new Set<string>();
@@ -341,20 +366,22 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
           activeIds.add(id);
           visibleNodes++;
         }
-      } else if (visibleBaseIds.has(id)) {
+      } else if (visibleNodeIds.has(id)) {
         activeIds.add(id);
         visibleNodes++;
       }
     });
 
-    graph.forEachEdge((_eid, attr, src, tgt) => {
+    graph.forEachEdge((eid, attr, src, tgt) => {
       if (attr.isVirtual) {
         if (egoMode) visibleEdges++;
         return;
       }
-      if (activeIds.has(src) && activeIds.has(tgt)) {
-        visibleEdges++;
-      }
+      if (!activeIds.has(src) || !activeIds.has(tgt)) return;
+      const ed = attr.edgeData as GraphEdge;
+      const onPath = pathEdgeSet?.has(eid) ?? false;
+      if (!egoMode && !onPath && !activeEdgeTypes.has(ed.edge_type)) return;
+      visibleEdges++;
     });
 
     onVisibleCountsChange({ visibleNodes, visibleEdges });
@@ -374,23 +401,21 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
       }
 
       const nd = data.nodeData as GraphNode;
-      const size = computeNodeSize(nd, sizeMetric);
+      const size = computeNodeSize(nd, sizeMetric, compactBoost);
       const isSelected = node === selectedId;
       const isHovered = node === hoveredRef.current;
 
-      // Pathfinder highlight mode
       if (pathNodeSet) {
         const onPath = pathNodeSet.has(node);
         return {
           ...data,
-          size: onPath ? Math.max(size * 1.25, 7.2) : Math.max(size * 0.72, 2.0),
+          size: onPath ? Math.max(size * 1.25, 7.6) : Math.max(size * 0.72, 2.0),
           color: onPath ? "#B91C1C" : "#DED9CE",
           forceLabel: onPath,
           zIndex: onPath ? 5 : 0,
         };
       }
 
-      // Hover neighborhood highlight
       const hov = hoveredRef.current;
       if (hov && graph.hasNode(hov)) {
         const isNeighbor = hov === node || graph.areNeighbors(hov, node);
@@ -405,16 +430,22 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
         }
       }
 
-      // Review-tier matches styled with warm amber tint (WebGL-native clarity)
       const baseColor =
         nd.match_tier === "review" ? "#D97706" : SECTOR_META[nd.sector].color;
 
+      const showAnchorLabel = !hov && !egoMode && anchorLabelIds.has(node);
+      const displayLabel =
+        isSelected || isHovered || egoMode || nd.label.length <= 32
+          ? nd.label
+          : `${nd.label.slice(0, 30).trimEnd()}…`;
+
       return {
         ...data,
-        size: isSelected ? Math.max(size * 1.3, 7.5) : size,
+        label: displayLabel,
+        size: isSelected ? Math.max(size * 1.3, 8.2) : size,
         color: isSelected ? "#181B22" : baseColor,
-        forceLabel: isSelected || isHovered || (egoMode && egoSet?.has(node)),
-        zIndex: isSelected ? 5 : isHovered ? 4 : nd.overlap_kind === "direct" ? 2 : 1,
+        forceLabel: isSelected || isHovered || (egoMode && egoSet?.has(node)) || showAnchorLabel,
+        zIndex: isSelected ? 5 : isHovered ? 4 : showAnchorLabel ? 3 : nd.overlap_kind === "direct" ? 2 : 1,
       };
     });
 
@@ -428,8 +459,13 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
         return { ...data, hidden: true };
       }
 
+      const ed = data.edgeData as GraphEdge;
+      const onPath = pathEdgeSet?.has(edge) ?? false;
+      if (!egoMode && !onPath && !activeEdgeTypes.has(ed.edge_type)) {
+        return { ...data, hidden: true };
+      }
+
       if (pathEdgeSet) {
-        const onPath = pathEdgeSet.has(edge);
         return {
           ...data,
           color: onPath ? "#B91C1C" : "#EAE4D8",
@@ -443,7 +479,6 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
         return { ...data, color: "#ECE7DC", size: 0.35, zIndex: 0 };
       }
 
-      const ed = data.edgeData as GraphEdge;
       const style = getEdgeStyle(ed);
       const isSelectedEdge = Boolean(selectedId && (src === selectedId || tgt === selectedId));
       return {
@@ -457,7 +492,10 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
 
     sigma.refresh();
   }, [
-    visibleBaseIds,
+    visibleNodeIds,
+    activeEdgeTypes,
+    densityTier,
+    anchorLabelIds,
     egoSet,
     egoMode,
     sizeMetric,
@@ -489,7 +527,9 @@ export const GraphCanvas = forwardRef<GraphCanvasHandle, GraphCanvasProps>(funct
         sigmaRef.current?.getCamera().animatedUnzoom({ duration: 220 });
       },
       resetCamera() {
-        sigmaRef.current?.getCamera().animatedReset({ duration: 350 });
+        const targetRatio = densityTierRef.current === "all" ? 1.0 : 0.85;
+        const targetY = densityTierRef.current === "all" ? 0.5 : 0.485;
+        sigmaRef.current?.getCamera().animate({ x: 0.5, y: targetY, ratio: targetRatio }, { duration: 350 });
       },
     }),
     [],

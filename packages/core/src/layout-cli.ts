@@ -85,9 +85,9 @@ function main(): void {
   for (const n of connectedNodes) {
     const commIdx = connectedCommOrder.get(n.community_id) ?? 0;
     const commAngle = commIdx * goldenAngle;
-    const commRadius = 110 + Math.sqrt(commIdx + 1) * 85;
+    const commRadius = 160 + Math.sqrt(commIdx + 1) * 125;
     const jitterAngle = rand() * Math.PI * 2;
-    const jitterR = 14 + rand() * 44;
+    const jitterR = 16 + rand() * 48;
     connectedGraph.addNode(n.id, {
       x: Math.cos(commAngle) * commRadius + Math.cos(jitterAngle) * jitterR,
       y: Math.sin(commAngle) * commRadius + Math.sin(jitterAngle) * jitterR,
@@ -97,9 +97,9 @@ function main(): void {
   for (const e of validEdges) {
     const w =
       e.edge_type === "AFFILIATED_GROUP"
-        ? 4.0
+        ? 5.0
         : e.edge_type === "REPRESENTS"
-          ? 2.5
+          ? 3.2
           : Math.min(Math.log2(e.weight + 1), 4.0);
     connectedGraph.addEdge(e.source, e.target, { weight: w });
   }
@@ -107,14 +107,14 @@ function main(): void {
   if (connectedGraph.order > 1 && connectedGraph.size > 0) {
     const inferred = forceAtlas2.inferSettings(connectedGraph);
     forceAtlas2.assign(connectedGraph, {
-      iterations: 220,
+      iterations: 260,
       settings: {
         ...inferred,
         barnesHutOptimize: true,
         barnesHutTheta: 0.6,
-        gravity: 0.25,
-        scalingRatio: 20,
-        edgeWeightInfluence: 0.5,
+        gravity: 0.14,
+        scalingRatio: 34,
+        edgeWeightInfluence: 0.7,
         strongGravityMode: false,
         linLogMode: true,
         slowDown: 1.5,
@@ -124,7 +124,7 @@ function main(): void {
 
   // Center connected network around its median position and gently pull extreme small-component
   // outliers so the giant component retains generous visual area inside CORE_TARGET_RADIUS.
-  const CORE_TARGET_RADIUS = isolatedNodes.length > 0 ? 415 : 490;
+  const CORE_TARGET_RADIUS = isolatedNodes.length > 0 ? 470 : 520;
   if (connectedNodes.length > 0) {
     const rawXs = connectedNodes.map((n) => Number(connectedGraph.getNodeAttribute(n.id, "x")) || 0);
     const rawYs = connectedNodes.map((n) => Number(connectedGraph.getNodeAttribute(n.id, "y")) || 0);
@@ -141,7 +141,7 @@ function main(): void {
 
     const sortedR = centered.map((c) => c.r).sort((a, b) => a - b);
     const p95R = Math.max(percentile(sortedR, 0.95), 1);
-    const softCapR = p95R * 1.15;
+    const softCapR = p95R * 1.18;
 
     let maxR = 1;
     const adjusted = centered.map((c) => {
@@ -167,11 +167,11 @@ function main(): void {
     }));
 
     // Deterministic post-FA2 overlap relaxation on connected nodes: keeps global FA2 topology
-    // intact while ensuring tightly linked subsidiaries/consortium members never stack on one pixel.
-    const MIN_SEP = 6.2;
+    // intact while ensuring tightly linked subsidiaries/consortium members breathe cleanly.
+    const MIN_SEP = 9.0;
     const MIN_SEP_SQ = MIN_SEP * MIN_SEP;
-    const MAX_R_CLAMP = CORE_TARGET_RADIUS + 10;
-    for (let iter = 0; iter < 32; iter++) {
+    const MAX_R_CLAMP = CORE_TARGET_RADIUS + 18;
+    for (let iter = 0; iter < 40; iter++) {
       let moved = false;
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i]!;
@@ -218,8 +218,8 @@ function main(): void {
   // 2. Arrange degree-0 isolated nodes on a clean, non-overlapping concentric outer halo
   // grouped into angular wedges by sector and ordered by Leiden community & country.
   if (isolatedNodes.length > 0) {
-    const HALO_INNER_R = 460;
-    const HALO_OUTER_R = 545;
+    const HALO_INNER_R = 540;
+    const HALO_OUTER_R = 630;
     const numRings = Math.max(1, Math.min(10, Math.ceil(isolatedNodes.length / 240)));
     const ringRadii: number[] = [];
     for (let k = 0; k < numRings; k++) {

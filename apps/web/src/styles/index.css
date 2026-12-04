@@ -522,15 +522,47 @@ select {
 .legend-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px 10px;
+  gap: 3px 6px;
   margin-bottom: 8px;
 }
 
-.legend-item {
+.legend-item-btn {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: var(--ink-secondary);
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  padding: 2px 4px;
+  font-size: 11px;
+  color: var(--ink-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease, opacity 0.12s ease;
+}
+
+.legend-item-btn:hover {
+  background: var(--bg-subtle);
+}
+
+.legend-item-btn.inactive {
+  opacity: 0.36;
+  text-decoration: line-through;
+}
+
+.legend-reset-link {
+  border: none;
+  background: transparent;
+  color: var(--accent-cobalt);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 1px 4px;
+}
+
+.legend-reset-link:hover {
+  text-decoration: underline;
 }
 
 .legend-dot {
@@ -549,9 +581,110 @@ select {
 .legend-edges {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   padding-top: 6px;
   border-top: 1px solid var(--border-hairline);
+}
+
+/* Density Segmented Control */
+.density-segmented {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.density-btn {
+  border: none;
+  background: transparent;
+  border-radius: 3px;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.density-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.density-btn.active {
+  background: var(--ink-primary);
+  color: var(--bg-paper);
+}
+
+/* Editorial Story-Einstiege Strip */
+.story-strip {
+  position: absolute;
+  top: 12px;
+  left: var(--left-rail-offset);
+  right: var(--right-rail-offset);
+  margin-inline: auto;
+  width: fit-content;
+  max-width: calc(100% - var(--left-rail-offset) - var(--right-rail-offset));
+  z-index: 23;
+  background: rgba(253, 251, 247, 0.96);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  padding: 5px 8px 5px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.story-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.story-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.story-chip:hover {
+  background: var(--bg-subtle);
+  border-color: var(--ink-secondary);
+}
+
+.story-chip.active {
+  background: var(--accent-crimson);
+  border-color: var(--accent-crimson);
+  color: #ffffff;
+}
+
+.story-chip.story-reset {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-secondary);
 }
 
 /* Camera Zoom Controls */

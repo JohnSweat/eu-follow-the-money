@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import MiniSearch from "minisearch";
 import { Route, Search, X } from "lucide-react";
 import { SECTOR_META, type Meta, type SearchEntry } from "@eu-ftm/core";
-import type { FocusPreset, SizeMetric } from "./GraphCanvas";
+import type { DensityTier, FocusPreset, SizeMetric } from "./GraphCanvas";
 
 interface TopToolbarProps {
   meta: Meta;
@@ -12,6 +12,8 @@ interface TopToolbarProps {
   onResetLenses: () => void;
   preset: FocusPreset;
   onSelectPreset: (p: FocusPreset) => void;
+  densityTier: DensityTier;
+  onDensityTierChange: (d: DensityTier) => void;
   sizeMetric: SizeMetric;
   onSizeMetricChange: (m: SizeMetric) => void;
   excludeUmbrellas: boolean;
@@ -31,6 +33,12 @@ const PRESET_OPTIONS: Array<{ id: FocusPreset; label: string }> = [
   { id: "dach", label: "DACH-Fokus" },
 ];
 
+const DENSITY_OPTIONS: Array<{ id: DensityTier; label: string; title: string }> = [
+  { id: "compact", label: "Top 300", title: "Kompakter Start-Kern: Top 300 vernetzte Schwergewichte ohne isolierten Außenring" },
+  { id: "medium", label: "Top 1.000", title: "Erweiterter vernetzter Kern (bis 1.000 Akteure, ohne isolierten Außenring)" },
+  { id: "all", label: "Alle 3.200", title: "Gesamter Export inkl. isolierter Organisationen im Außenring" },
+];
+
 export function TopToolbar({
   meta,
   searchEntries,
@@ -39,6 +47,8 @@ export function TopToolbar({
   onResetLenses,
   preset,
   onSelectPreset,
+  densityTier,
+  onDensityTierChange,
   sizeMetric,
   onSizeMetricChange,
   excludeUmbrellas,
@@ -198,6 +208,21 @@ export function TopToolbar({
         </div>
 
         <div className="toolbar-controls">
+          <div className="density-segmented" role="group" aria-label="Detailgrad des Graphen">
+            {DENSITY_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                id={`density-${opt.id}`}
+                type="button"
+                title={opt.title}
+                className={`density-btn ${densityTier === opt.id ? "active" : ""}`}
+                onClick={() => onDensityTierChange(opt.id)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
           <label htmlFor="node-size-select" className="masthead-subtitle">
             Knotengröße
           </label>
